@@ -27,3 +27,5 @@
 | Novel to 64-CPC PATSTAT families, translated with source metadata and independently screened (2026-11-14) | `data/new_humanoid_patents.zip`; `src/translate_abstracts.py`; `src/translate_novel_patents.py`; `.github/workflows/novel_patents_pipeline.yml`; `kaggle/novel_kernel/production.ipynb`; `kaggle/validate_novel_resume.py`; `kaggle/validate_novel_output.py`; `tests/test_novel_pipeline.py` | Manual-only incremental pipeline prepared, not executed; zero-overlap, completeness and output provenance gates configured |
 
 | 2026-11-15 source-verified final positive-only CSV | `src/build_final_humanoid_dataset.py`; `.github/workflows/publish_final_humanoid_csv.yml`; `data/final/humanoid_patents_final.csv` | Verified and published by Actions run 43720922493; 7,102 unique family IDs; original cohort 3,116, novel cohort 3,986; zero cross-cohort overlap; exact output SHA256; human adjudication still pending OQ-001 |
+
+| Step 3 observed coverage gaps | `src/step3_supplement.py` | Follow-up extraction authored; actual PROD upload verified, definitive scoring blocked by coverage and entity mapping |

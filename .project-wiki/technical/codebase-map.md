@@ -87,3 +87,5 @@ Step 1: `src/step1_extract.py` (TIP metadata + denominators), `src/step1_landsca
 - `tests/test_step3.py`: synthetic query scope and aggregation tests.
 
 See [runbook](step3.md); live extraction and scoring not verified.
+
+- `src/step3_supplement.py`: PROD family-type audit and IPC classification export; execution pending.

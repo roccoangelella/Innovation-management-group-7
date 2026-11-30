@@ -3,3 +3,7 @@
 ## 2026-11-30 — Step 3 prototype
 
 User requested publishing previously drafted present-value code for direct execution in cloned TIP repo. Added root notebook, extraction and scoring modules, synthetic tests, private-output ignore rules, README and technical runbook. Updated registry, status, traceability and code map. No PROD access or actual rank results verified; synthetic tests authored, not run in this commit. No bulk extracts committed.
+
+## Step 3 actual export audit
+
+Verified upload checksums, coverage and first prototype run. Added non-destructive IPR-type/IPC supplemental extraction; no bulk data committed. Actual supplemental execution and final firm scoring pending.
