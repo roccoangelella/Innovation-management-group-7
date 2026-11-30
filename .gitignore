@@ -18,3 +18,8 @@ outputs/translation/
 # Local PATSTAT enrichment and unreviewed landscape outputs
 /data/step1_local/
 /outputs/step1*/
+
+# Local PATSTAT present-value extracts and draft results
+/data/step3_local*/
+/data/step3_local*.zip
+/outputs/step3*/

@@ -78,3 +78,12 @@ Run `python -m unittest discover -s tests -v` for existing offline tests and `py
 
 
 Step 1: `src/step1_extract.py` (TIP metadata + denominators), `src/step1_landscape.py` (fractional indicators and figures), `src/step1_semantic.py` (exploratory clustering), `config/step1.json`, `tests/test_step1.py`, `.github/workflows/step1_preview.yml`. See [runbook](step1.md).
+
+## Step 3 present value prototype (2026-11-30)
+
+- `41_extract_present_value.ipynb`: root TIP launcher.
+- `src/step3_extract.py`: normalized PATSTAT exports with manifest.
+- `src/step3_score.py`: provisional offline score and weighting sensitivity.
+- `tests/test_step3.py`: synthetic query scope and aggregation tests.
+
+See [runbook](step3.md); live extraction and scoring not verified.

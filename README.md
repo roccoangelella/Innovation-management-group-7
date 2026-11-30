@@ -51,3 +51,7 @@ This is a stress test, **not** an unbiased estimate of production precision, rec
 ## Step 1 — sector landscape
 
 `pip install -r requirements-step1.txt` then `python src/step1_landscape.py` for the CPU preview. See [methodology and completion gates](.project-wiki/implementation/step1-plan.md) and [TIP extraction/runbook](.project-wiki/technical/step1.md). Preview is not a validated sector estimate.
+
+## Step 3 — present value
+
+In TIP, open `41_extract_present_value.ipynb` from the cloned repository root, set PATSTAT edition and last complete year, and Run All. Download `data/step3_local.zip` privately. See [Step 3 runbook](.project-wiki/technical/step3.md) for CLI and offline prototype. PROD execution and final rankings are pending.

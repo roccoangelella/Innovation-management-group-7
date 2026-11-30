@@ -10,7 +10,8 @@
 | Abstract-only calibrated relevance | `kaggle/run.py`; `kaggle/screen.py`; `kaggle/evaluate.py` | FP16 pilot and unresolved-aware evaluator implemented; provisional negative-only labels received; GPU validation, positive examples and threshold selection open |
 | Sector trends (kickoff p. 11) | `src/step1_extract.py`, `src/step1_landscape.py`, `src/step1_semantic.py`, `tests/test_step1.py` | MVP implemented; TIP PROD, relevance and interpretation pending |
 | Competition, PEST | None | Planned |
-| Present/future scores, Magic Quadrant | None | Planned |
+| Present score (kickoff p. 13) | `41_extract_present_value.ipynb`, `src/step3_extract.py`, `src/step3_score.py`, `tests/test_step3.py` | Prototype; actual PROD export, validation and final ranking pending |
+| Future score and Magic Quadrant | None | Planned |
 | Electrolux strategy recommendation | None | Planned |
 | Translation behavior | `src/translate_abstracts.py`; `tests/test_translate_abstracts.py` | Implemented; offline-tested |
 | Kaggle FP16 setup | `kaggle/run.py`; `kaggle/tests/test_run.py` | Pinned model/dtype conversion, local tests authored; GPU verification pending |

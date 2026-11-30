@@ -1,5 +1,5 @@
 version: 1
-updated: '2026-11-25'
+updated: '2026-11-30'
 documents:
   - id: PROJECT
     type: project
@@ -117,4 +117,13 @@ documents:
     tags: []
     related: [STEP1-PLAN, TECH-CODEBASE-MAP, TECH-TESTING]
     source_paths: [src/step1_extract.py, src/step1_landscape.py, src/step1_semantic.py, tests/test_step1.py, config/step1.json, requirements-step1.txt]
+    confidence: confirmed
+  - id: TECH-STEP3
+    type: technical
+    title: Step 3 present value extraction and scoring
+    path: technical/step3.md
+    status: active
+    tags: []
+    related: [TECH-CODEBASE-MAP, TECH-TESTING]
+    source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, tests/test_step3.py]
     confidence: confirmed
