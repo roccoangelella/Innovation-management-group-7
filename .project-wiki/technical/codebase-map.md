@@ -93,3 +93,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `src/step3_final.py`: actual two-archive verified mature PI portfolio scoring, IPC cohorts, sensitivity, bootstrap and figures. `tests/test_step3_final.py` and `requirements-step3.txt` support reproduction.
 
 - `src/step3_review_extract.py`: post-review pinned-source check and private dated citation/grant/member export; live execution pending.
+
+- `src/step3_dated.py`: three-archive dated historical benchmark, fixed-universe sensitivity, group scenario, recent observed applicant names. `src/step3_source_audit.py`: private pinned-source and IPR reconciliation helper.

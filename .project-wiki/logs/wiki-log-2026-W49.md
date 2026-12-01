@@ -17,3 +17,7 @@ Verified both inputs and resolved PI scope. Actual local mature-portfolio rankin
 Logged FAIL verdict and evidence, prepared source-verification/dates/citation-path extraction; applied initial code fixes. Frozen evidence preserved at 99db48e. No actual new TIP export or corrected ranking certified.
 
 2026-12-01 repair verification: all 53 review-archive listed checksums matched; the repaired scoring module was executed locally on both real inputs, Git blob e017afc51ad8a23361a4cc2d76047964e5b948c4 matches repository. All 20 baseline scores and ranks unchanged. Four added regression tests and four local original tests (checksum exception updated) passed; not a full closure of adversarial issues. Independent corporate evidence: Hyundai confirmed controlling acquisition on 2021-06-21 (https://www.hyundai.com/content/hyundai/worldwide/en/newsroom/detail/0000000516.html), and was pursuing remaining SoftBank stake on 2026-07-16 (https://www.hyundai.com/worldwide/en/newsroom/detail/0000001225.html); no completed full acquisition claimed. French registry publication reports Aldebaran judicial liquidation judgment 2025-06-02 (https://www.pappers.fr/entreprise/aldebaran-483185807). Current patent title not established. Dated TIP query and definitive ranking still pending.
+
+## Dated review export
+
+Verified nine tables and count/pair reconciliation, executed revised historical analysis and four local checks. Committed analysis and no-query source audit helper. Documented changed results and remaining critical release blockers; raw extracts not published.

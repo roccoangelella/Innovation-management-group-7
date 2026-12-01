@@ -33,3 +33,5 @@
 | Step 3 actual two-export scoring | `src/step3_final.py`, `tests/test_step3_final.py` | Working mature-portfolio analysis executed locally; shared firm IDs and current ownership not verified |
 
 | Step 3 adversarial review remediation | `src/step3_review_extract.py`, `src/step3_final.py` | Initial repairs and follow-up extraction; definitive release blocked |
+
+| Dated historical Step 3 corrections | `src/step3_dated.py`, `src/step3_source_audit.py` | Real dated data processed; source-origin helper pending execution; current-firm release blocked |
