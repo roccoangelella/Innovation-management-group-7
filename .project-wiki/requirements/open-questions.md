@@ -24,3 +24,7 @@ confidence: confirmed
 ## Step 3 integration — 2026-12-01
 
 The earlier missing-family and CPC coverage questions are resolved for the observed PI scope: see [Step 3 runbook](../technical/step3.md). Remaining open: reconcile provisional applicant-lineage IDs with the Step 2 and future-score team, and verify current ownership/assignee and relevance before using the ranking for a deal recommendation. No missing present score should be assigned zero.
+
+## Adversarial review gate — 2026-12-01
+
+OQ-001 and OQ-004 remain open. No current company ranking/target recommendation until relevance and source scope, dated citation evidence, dated entity/ownership registry, and common quadrant universe are reconciled. Independent reviewer verdict FAIL.

@@ -7,7 +7,7 @@ created: '2026-11-30'
 updated: '2026-12-01'
 tags: []
 related: [TECH-CODEBASE-MAP, TECH-TESTING]
-source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
+source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
 confidence: confirmed
 ---
 
@@ -51,3 +51,13 @@ Baseline is 2010–2020 earliest available priority/filing years, first publicat
 Fractional IPC subclass × year means, minimum 10 cohort families before year-only fallback. Influence five-year family pairs; corporate self-citations retained. Success global mature grant rate; volume sector family share; globalization distinct offices. Equal 25% weights and RRF; 20 largest eligible applicant lineages (minimum five mature families, 80% family-level coverage; 22 eligible), 11 at ten-family gate. First four ranks unchanged at stricter gate: Boston Dynamics 88.19, Samsung Electronics 84.97, Aldebaran 84.74, UBTECH 84.13 (20-firm scores). Fixed-shortlist rank correlations: tutorial weights .950; mean .941; office-adjusted grants .970; company-fractional volume .973; minimum across alternatives .879. CPC comparison .965 on 14 common firms; recent three-year comparison .782 on 16. 496 of 500 conditional family resamples valid, rank 5th–95th percentiles Boston Dynamics 1–6, Samsung 1–5, Aldebaran 1–5, UBTECH 1.75–7. Not statistical confidence intervals for patent universe; cohort means and shortlist held fixed.
 
 Four local synthetic tests passed on analysis source (aggregation, aliases, checksum, maturity); actual 20 IDs unique, scores bounded. Generated private CSVs for scores, indicators, alternative scenarios, annual shares, recent portfolios, categorized X/I prior-art shares (only pairs with observed categories, not legal blocking proof), bootstrap intervals and figures. No raw metadata committed. Scoring results are a working mature portfolio analysis, not a financial or current-assignee valuation; shared Step 2/4 company IDs, current ownership and relevance reconciliation remain open. No further TIP query required for this baseline.
+
+## 2026-12-01 — independent adversarial review: release blocked
+
+External reviewer verdict FAIL for definitive current-firm ranking and Magic Quadrant integration; all 17 frozen CSVs reproduced with no differences over 38,785 compared non-key cells. Independent calculation also agrees. Review archive remains private. Findings C01/C02 (current owner/viability, corpus relevance and source provenance), H01–H08 (translation padding, dated citations, missing citation paths, mature-cohort selection, grants, entity aliases, aggregation, conditional bootstrap), M01–M06 and L01. Original evidence retained at commit 99db48eb1397503342c0863118e82fdad4a0b0ac. H01 confirmed 132 padded T records, 31 mature, affecting 20 mature families, no baseline RRF rank change. Dated publication proxy changes 242 counts and 11,206 to 10,575 aggregate citations; not a definitive replacement. Reviewer reports Aldebaran liquidation and Hyundai/Boston Dynamics related ownership; independent current-title registry verification remains open.
+
+New `src/step3_review_extract.py` verifies exact pinned source bytes and ID set against original manifest, then extracts application business keys, publication and first-grant dates, both citation paths separately (publication and application), priority dates and independent counts. No current legal title inferred. Run from TIP root:
+    python src/step3_review_extract.py
+Upload `data/step3_local_review.zip` privately. Edition is inherited declaration, not independently authenticated. If original ZIP absent but directory exists, use --original data/step3_local. SQL not live-tested. Existing output untouched.
+
+Applied code corrections to original historical benchmark: trim authority/kind, exclude unknown kinds, retain undated citation links, reject invalid chronology, deduplicate owner links, reject invalid weights/method/nonfinite inputs, reject empty manifest and mismatched checksum/rows explicitly, handle combined X/I codes and blank categories. These edits are not a validated current-company release; remaining provenance, dated citation, current entity and robustness work requires evidence and fresh tests. Do not treat earlier results as approved for submission.

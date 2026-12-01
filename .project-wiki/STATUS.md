@@ -73,3 +73,5 @@ Updated 2026-10-30. Current main includes TIP/PATSTAT candidate export, resumabl
 **2026-11-30 — Step 3 PROD upload verified:** all 10 CSVs match manifest; 5,767 of 7,102 families have PI application rows, 4,334 have CPC. Actual preliminary prototype yielded only five eligible applicant names with aliases; not a valid firm ranking. Supplemental extraction prepared; see [audit and runbook](technical/step3.md).
 
 **2026-12-01 — Step 3 supplementary export verified and working analysis completed:** 5,767 PI families, IPC 99.93%; mature 1,890-family baseline scores 20 applicant lineages, 496/500 valid bootstrap draws. [Methodology and limitations](technical/step3.md). No additional TIP query needed for baseline; current ownership and shared quadrant identifiers pending.
+
+**2026-12-01 — independent Step 3 review: FAIL for definitive submission/quadrant.** Numerics independently reproduced. Review remediation extraction and initial code corrections added; live execution, full validation and current entity registry pending. See [runbook](technical/step3.md).

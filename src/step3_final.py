@@ -25,9 +25,13 @@ def sha(x):return hashlib.sha256(x).hexdigest()
 def load(path,mname):
  with zipfile.ZipFile(path) as z:
   raw=z.read(mname);m=json.loads(raw); tables={}
+  if not isinstance(m.get('tables'),dict) or not m['tables']:raise ValueError('Empty or missing table manifest')
   for n,v in m['tables'].items():
-   b=z.read(n);assert sha(b)==v['sha256'],n
-   t=pd.read_csv(z.open(n),low_memory=False);assert len(t)==v['rows'],n;tables[n[:-4]]=t
+   b=z.read(n)
+   if sha(b)!=v['sha256']:raise ValueError('Checksum mismatch: '+n)
+   t=pd.read_csv(z.open(n),low_memory=False)
+   if len(t)!=v['rows']:raise ValueError('Row count mismatch: '+n)
+   tables[n[:-4]]=t
  return m,tables,sha(raw)
 
 def prepare(original,supp):
@@ -42,8 +46,8 @@ def prepare(original,supp):
  han=o.loc[is_company & o.han.ne(''),['han','firm']].drop_duplicates();hm=han.groupby('han').firm.agg(lambda x:x.iloc[0] if x.nunique()==1 else None).dropna()
  unknown=o.psn_sector.fillna('UNKNOWN').eq('UNKNOWN');mask=unknown & ~o.firm.isin(known);o.loc[mask,'firm']=o.loc[mask,'han'].map(hm).fillna(o.loc[mask,'firm']);o['company']=is_company | (unknown & o.firm.isin(known));owners=o.loc[o.company & o.firm.ne(''),[K,'firm']].drop_duplicates();
  o[['psn_name','han_name','psn_sector','firm','company']].drop_duplicates().to_csv(OUT/'applicant_mapping.csv',index=False)
- nat=a[a.appln_auth.notna()&~a.appln_auth.isin(['WO',''])&a.appln_kind.ne('T')].copy();f['globalization']=nat.groupby(K).appln_auth.nunique();f['quadrilateral']=nat.groupby(K).appln_auth.agg(lambda x:float({'CN','EP','JP','US'}.issubset(x)))
- cit=t['forward_citations'].drop_duplicates(['citing_family','cited_family']).merge(t['citing_family_dates'],on='citing_family',validate='many_to_one');cit=cit[cit.citing_family.ne(cit.cited_family)];cit['lag']=cit.citing_year-cit.cited_family.map(f.pub)
+ a['appln_auth']=a.appln_auth.str.strip();a['appln_kind']=a.appln_kind.str.strip();nat=a[a.appln_auth.notna()&~a.appln_auth.isin(['WO',''])&a.appln_kind.isin(['A','W'])].copy();f['globalization']=nat.groupby(K).appln_auth.nunique();f['quadrilateral']=nat.groupby(K).appln_auth.agg(lambda x:float({'CN','EP','JP','US'}.issubset(x)))
+ cit=t['forward_citations'].drop_duplicates(['citing_family','cited_family']).merge(t['citing_family_dates'],on='citing_family',how='left',validate='many_to_one');cit=cit[cit.citing_family.ne(cit.cited_family)];cit['lag']=cit.citing_year-cit.cited_family.map(f.pub)
  cc=t['cpc'].merge(a[['appln_id',K]],on='appln_id');ic=u['ipc'];classes={}
  for name,tab in [('ipc',ic),('cpc',cc)]:
   tab=tab.copy();tab['class']=tab[name+'_class_symbol'].str.replace(' ','',regex=False).str[:4];classes[name]=tab.loc[tab['class'].str.fullmatch(r'[A-HY][0-9]{2}[A-Z]',na=False),[K,'class']].drop_duplicates()
@@ -51,7 +55,7 @@ def prepare(original,supp):
 
 def family_panel(f,nat,cit,classes,last,start,end,horizon,scheme='ipc',grant_age=5):
  # Common mature portfolio: all dimensions refer to same first-published cohort.
- q=f[f.year.between(start,end)&f.pub.between(1800,last-horizon)].copy()
+ q=f[f.year.between(start,end)&f.pub.between(1800,last-horizon)&f.pub.ge(f.year)].copy()
  count=cit[cit.lag.between(0,horizon)].groupby('cited_family').citing_family.nunique();q['citations']=q.index.to_series().map(count).fillna(0);q.loc[q.index.isin(cit.loc[cit.citing_year.isna(),'cited_family']),'citations']=np.nan
  c=classes[scheme].merge(q[['year','citations']],left_on=K,right_index=True);c['w']=1/c.groupby(K)['class'].transform('size');c['weighted']=c.w*c.citations;g=c.dropna(subset=['citations']).groupby(['year','class']);mu=g.weighted.sum()/g.w.sum();n=g[K].nunique();c=c.join(mu.rename('mean'),on=['year','class']).join(n.rename('cohort_n'),on=['year','class']);c['mean']=c['mean'].where(c.cohort_n.ge(10),c.year.map(q.groupby('year').citations.mean()));c['ratio']=c.citations.div(c['mean'].where(c['mean'].gt(0))).where(c['mean'].ne(0),0).where(c.citations.notna());q['influence']=c.groupby(K).ratio.mean()
  q['influence_year_only']=q.citations.div(q.year.map(q.groupby('year').citations.mean()).replace(0,np.nan)).fillna(0).where(q.citations.notna())
@@ -59,12 +63,15 @@ def family_panel(f,nat,cit,classes,last,start,end,horizon,scheme='ipc',grant_age
  q['grant_n']=g.groupby(K).grant.size();q['grant_yes']=g.groupby(K).grant.sum();q['expected']=g.groupby(K).expected.sum();q['family_success']=q.grant_yes/q.grant_n;q['ep_success']=g[g.appln_auth.eq('EP')].groupby(K).grant.mean();return q
 
 def aggregate(q,owners):
- l=owners.merge(q,left_on=K,right_index=True);g=l.groupby('firm');t=g[['influence','globalization','quadrilateral','family_success','ep_success','influence_year_only','citations']].mean();t['n_families']=g[K].nunique();t['volume']=t.n_families/len(q);t['success']=g.grant_yes.sum()/g.grant_n.sum();t['office_adjusted']=g.grant_yes.sum()/g.expected.sum().replace(0,np.nan);t['n_granted']=g.grant_yes.sum();t['n_applications']=g.grant_n.sum();
+ l=owners.drop_duplicates([K,'firm']).merge(q,left_on=K,right_index=True);g=l.groupby('firm');t=g[['influence','globalization','quadrilateral','family_success','ep_success','influence_year_only','citations']].mean();t['n_families']=g[K].nunique();t['volume']=t.n_families/len(q);t['success']=g.grant_yes.sum()/g.grant_n.sum();t['office_adjusted']=g.grant_yes.sum()/g.expected.sum().replace(0,np.nan);t['n_granted']=g.grant_yes.sum();t['n_applications']=g.grant_n.sum();
  for k in ['influence','globalization','family_success']:t[k+'_coverage']=g[k].count()/t.n_families
  return t,l
 
 def combine(t,w,method='rrf'):
- w=pd.Series(w,dtype=float);w=w/w.sum();x=t[w.index];assert x.notna().all().all();
+ w=pd.Series(w,dtype=float)
+ if method not in {'rrf','mean'} or w.empty or not np.isfinite(w).all() or (w<0).any() or w.sum()<=0:raise ValueError('Invalid method or weights')
+ w=w/w.sum();x=t[w.index]
+ if x.empty or not np.isfinite(x.to_numpy(dtype=float)).all():raise ValueError('Missing or nonfinite metrics')
  if method=='rrf':return 100*(w*(len(t)+1)/(len(t)+x.rank(ascending=False,method='min'))).sum(axis=1)
  return 100*(x.div(x.mean().replace(0,np.nan)).fillna(1)*w).sum(axis=1)
 
@@ -84,7 +91,7 @@ def main(original,supp,out):
  ranks.to_csv(OUT/'robustness_ranks.csv');ranks.corr(method='spearman')['rrf_equal'].to_csv(OUT/'robustness_correlations.csv')
  v=select(t,10);v['score']=combine(v,WEIGHTS);v['rank']=v.score.rank(ascending=False,method='min');v.sort_values('rank').to_csv(OUT/'minimum_10_families.csv')
  # Categorized forward pairs, descriptive only; absence of a category is not a negative finding.
- keys=['citing_publn','citn_replenished','citn_id'];d=raw['detailed_citations'].merge(raw['citation_categories'],on=keys,how='inner');d['pubyear']=pd.to_datetime(d.citing_date,errors='coerce').dt.year;d['lag']=d.pubyear-d.cited_family.map(q.pub);d=d[d.lag.between(0,5)&d.cited_family.isin(q.index)].copy();d['xi']=d.citn_categ.str.strip().str.upper().isin(['X','I']);cat=d.groupby(['cited_family','citing_family']).xi.max().reset_index();cat['categorized']=1;cat=cat.rename(columns={'cited_family':K});x=cat.groupby(K)[['xi','categorized']].sum();x=owners.merge(x,left_on=K,right_index=True);x=x.groupby('firm')[['xi','categorized']].sum();x['xi_share_of_categorized_pairs']=x.xi/x.categorized;x.to_csv(OUT/'categorized_prior_art.csv')
+ keys=['citing_publn','citn_replenished','citn_id'];d=raw['detailed_citations'].merge(raw['citation_categories'],on=keys,how='inner');d['pubyear']=pd.to_datetime(d.citing_date,errors='coerce').dt.year;d['lag']=d.pubyear-d.cited_family.map(q.pub);d=d[d.lag.between(0,5)&d.cited_family.isin(q.index)].copy();d=d[d.citn_categ.fillna('').str.strip().ne('')].copy();d['xi']=d.citn_categ.str.strip().str.upper().str.contains('[XI]',regex=True,na=False);cat=d.groupby(['cited_family','citing_family']).xi.max().reset_index();cat['categorized']=1;cat=cat.rename(columns={'cited_family':K});x=cat.groupby(K)[['xi','categorized']].sum();x=owners.merge(x,left_on=K,right_index=True);x=x.groupby('firm')[['xi','categorized']].sum();x['xi_share_of_categorized_pairs']=x.xi/x.categorized;x.to_csv(OUT/'categorized_prior_art.csv')
  # Recent companies are listed separately, not assigned zero mature present value.
  recent=f[f.year.between(2021,2022)];v=owners.merge(recent,left_on=K,right_index=True).groupby('firm')[K].nunique().rename('recent_families').to_frame();v['mature_families']=t.n_families.reindex(v.index).fillna(0).astype(int);v['scored_baseline']=v.index.isin(top.index);v.sort_values('recent_families',ascending=False).to_csv(OUT/'recent_portfolios.csv')
  # Alternative cohorts: independent eligible shortlists; report intersection-only ranking correlation.

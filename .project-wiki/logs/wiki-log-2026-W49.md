@@ -11,3 +11,7 @@ Verified upload checksums, coverage and first prototype run. Added non-destructi
 ## 2026-12-01 — Step 3 supplement and analysis
 
 Verified both inputs and resolved PI scope. Actual local mature-portfolio ranking, sensitivity, bootstrap and four synthetic tests completed. Added reproducible analysis source, dependencies and tests; updated status, runbook, traceability, registry and open questions. No bulk data committed. Current ownership, relevance and team-level mapping remain open.
+
+## Independent review remediation
+
+Logged FAIL verdict and evidence, prepared source-verification/dates/citation-path extraction; applied initial code fixes. Frozen evidence preserved at 99db48e. No actual new TIP export or corrected ranking certified.

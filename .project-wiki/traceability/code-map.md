@@ -31,3 +31,5 @@
 | Step 3 observed coverage gaps | `src/step3_supplement.py` | Follow-up extraction authored; actual PROD upload verified, definitive scoring blocked by coverage and entity mapping |
 
 | Step 3 actual two-export scoring | `src/step3_final.py`, `tests/test_step3_final.py` | Working mature-portfolio analysis executed locally; shared firm IDs and current ownership not verified |
+
+| Step 3 adversarial review remediation | `src/step3_review_extract.py`, `src/step3_final.py` | Initial repairs and follow-up extraction; definitive release blocked |

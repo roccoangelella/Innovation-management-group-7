@@ -91,3 +91,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `src/step3_supplement.py`: PROD family-type audit and IPC classification export; execution pending.
 
 - `src/step3_final.py`: actual two-archive verified mature PI portfolio scoring, IPC cohorts, sensitivity, bootstrap and figures. `tests/test_step3_final.py` and `requirements-step3.txt` support reproduction.
+
+- `src/step3_review_extract.py`: post-review pinned-source check and private dated citation/grant/member export; live execution pending.
