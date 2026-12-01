@@ -28,5 +28,5 @@ class PresentTests(unittest.TestCase):
    p=Path(d)/'data.zip'
    with zipfile.ZipFile(p,'w') as z:
     z.writestr('manifest.json',json.dumps({'tables':{'a.csv':{'rows':1,'sha256':'bad'}}}));z.writestr('a.csv','x\n1\n')
-   with self.assertRaises(AssertionError):s.load(p,'manifest.json')
+   with self.assertRaises(ValueError):s.load(p,'manifest.json')
 if __name__=='__main__':unittest.main()
