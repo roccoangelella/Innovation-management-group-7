@@ -30,3 +30,5 @@ The earlier missing-family and CPC coverage questions are resolved for the obser
 OQ-001 and OQ-004 remain open. No current company ranking/target recommendation until relevance and source scope, dated citation evidence, dated entity/ownership registry, and common quadrant universe are reconciled. Independent reviewer verdict FAIL.
 
 2026-12-01: pinned source byte/ID verification reported in TIP; origin export bug identified (source_query vs query_origin). New source audit helper needs actual pinned CSV. C01 and C02 remain open; historical dated benchmark is not an acquisition ranking.
+
+2026-12-01: pinned source/origin reconciliation complete except six unmatched original-query IDs. C02 relevance and C01 current legal title/viability remain open; blinded stratified 100-family sample prepared, no independent labels yet. See [Step 3](../technical/step3.md).

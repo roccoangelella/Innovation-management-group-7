@@ -97,7 +97,7 @@ def export(original, out, client=None):
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["docdb_family_id","query_origin"])
         w.writeheader()
-        w.writerows({"docdb_family_id":x["docdb_family_id"], "query_origin":x.get("query_origin","")} for x in rows)
+        w.writerows({"docdb_family_id":x["docdb_family_id"], "query_origin":x["source_query"]} for x in rows)
     manifest = {"environment":"PROD", "edition_declared_in_original":m["edition"],
         "edition_independently_authenticated":False, "last_complete_year":m["last_complete_year"],
         "source_commit":PIN, "source_sha256":sha(raw), "source_id_count":len(ids),

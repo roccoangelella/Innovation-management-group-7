@@ -125,5 +125,5 @@ documents:
     status: active
     tags: []
     related: [TECH-CODEBASE-MAP, TECH-TESTING]
-    source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
+    source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_source_sensitivity.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
     confidence: confirmed

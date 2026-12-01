@@ -7,7 +7,7 @@ created: '2026-11-30'
 updated: '2026-12-01'
 tags: []
 related: [TECH-CODEBASE-MAP, TECH-TESTING]
-source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
+source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_source_sensitivity.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
 confidence: confirmed
 ---
 
@@ -76,3 +76,18 @@ Reproduce dated analysis from root:
 Next user action (no new TIP query):
     python src/step3_source_audit.py
 Upload data/step3_local_source_audit.zip privately. Source audit helper uses git show at pinned commit and verifies hash, origins and exact review IDs, includes source CSV and per-origin scope reconciliation. It has not been run on the pinned source in this environment. Remaining independent review gate: relevance and current entity registry, common Step 2/4 universe, fresh audit. Keep release status HISTORICAL_ONLY. No missing score to zero.
+
+## 2026-12-01 — pinned source received; selection and bootstrap remediation
+
+Source-audit ZIP SHA256 b692ef03f5ce748bd3d2988cb7ca90c17076e7bd33bff83295606bb5e51fcfef. Independently verified pinned CSV SHA256, exact source IDs, query origins and IPR types against corrective review counts. Original CPC 3,110 PI plus 6 unmatched; novel V3 2,657 PI, 1,324 UM, 5 DP. All 7,102 unique IDs nonblank English abstracts, model decision 1, score >=0.5. Six unmatched remain unresolved. Source provenance component of C02 now closed for observed data; relevance still open. Fixed future source_id export's query_origin mapping to actual source_query; no need to re-export.
+
+Executed dated historical benchmark again from three archives, reconstructed all four indicators on 1,890 families and 20 lineages with exact same applicant mapping; all agree within rtol 1e-10/atol 1e-12. Additional script `src/step3_source_sensitivity.py`: for source and score subsets recomputes IPC/year means, sector denominator, eligibility and RRF with c=20, fixed baseline candidate list. Original CPC only: 1,268 families, 14 eligible, rho .925, Boston Dynamics first; V3 only 622, 6, rho .943, UBTECH first. Score >=.7: 1,448, 19, .933, Disney; >=.8: 1,233, 15, .771, UBTECH; >=.9: 923, 11, .909, Samsung; >=.95: 634, 4, .200, Union Brother. Correlations common eligible names only. Model scores are not calibrated relevance probabilities. Retain baseline threshold pending adjudication.
+
+1,000 seeded multinomial family draws, joint ownership links preserved, IPC/year means refitted each draw. 994 computable draws, only 173 satisfy all original eligibility gates simultaneously. Fixed candidate universe, historical mapping and observed corpus; not population CIs. Empirical 5th–95th rank bounds 1–6 for four historical leaders; top-three frequencies Boston Dynamics 67.0%, Samsung 62.4%, Aldebaran 65.4%, UBTECH 45.3%. Relevance and group/title uncertainty remain outside bootstrap. Script generates blinded 100 sample (25 per query origin × mature membership, seed 1212026, stratum sizes V3 nonmature 2,035 / mature 622; CPC nonmature 1,842 / mature 1,268). Keep private mapping key separate from blinded reviewer; independent labels pending. Retained-only sample cannot estimate recall. Two diagnostic examples, passive toy and wearable exoskeleton, are scope concerns, not a population precision estimate.
+
+Targeted entity evidence: French parliamentary answer confirms Aldebaran judicial liquidation 2025-06-02 (https://questions.assemblee-nationale.fr/q17/17-5089QE.htm); Maxvision reports purchase of core assets including key NAO/Pepper IP 2025-07-10 (https://en.maxvision.com.cn/about/news/66987745943500916). Do not attribute all 26 mature patents to Maxvision. Hyundai controlling stake verified in 2021; pursuit of remaining stake reported in July 2026, not completion. ATR official profile is a stock company dedicated to advanced basic research (https://www.atr.jp/about/ir/index_e.html); JITRI umbrella describes applied research/investment (https://www.jitri.cn/en/about), exact named subentity not verified. Working 20-name registry marks current patent title unverified for all. No current company scores released.
+
+Reproduce from root (four ZIPs in data/, prior dated output in outputs/step3_dated):
+    python src/step3_source_sensitivity.py data outputs/step3_dated outputs/step3_source_sensitivity --draws 1000
+
+No additional TIP query. Private results and sample not committed. All source and results outputs remain historical-only. Remaining release gates: independent relevance labels and near-sector recall evidence, six unmatched source families, shared Step 2/4 company IDs/roster, verified current title and operating status for strategic candidates, fresh independent review.

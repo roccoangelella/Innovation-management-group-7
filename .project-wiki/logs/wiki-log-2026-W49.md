@@ -21,3 +21,7 @@ Logged FAIL verdict and evidence, prepared source-verification/dates/citation-pa
 ## Dated review export
 
 Verified nine tables and count/pair reconciliation, executed revised historical analysis and four local checks. Committed analysis and no-query source audit helper. Documented changed results and remaining critical release blockers; raw extracts not published.
+
+## Source audit and refitted uncertainty
+
+Verified pinned source, independent IPR counts and query origin; re-executed dated benchmark, source/threshold sensitivity, 1,000 family resamples; prepared private blinded sample and working entity evidence registry. Corrected origin-field bug for future extraction. No raw extracts or labels committed. Current company release remains blocked.

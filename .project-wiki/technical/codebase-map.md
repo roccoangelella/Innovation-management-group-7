@@ -95,3 +95,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `src/step3_review_extract.py`: post-review pinned-source check and private dated citation/grant/member export; live execution pending.
 
 - `src/step3_dated.py`: three-archive dated historical benchmark, fixed-universe sensitivity, group scenario, recent observed applicant names. `src/step3_source_audit.py`: private pinned-source and IPR reconciliation helper.
+
+- `src/step3_source_sensitivity.py`: actual-source subset sensitivity, refitted sector-family bootstrap and blinded sample; uses private ZIPs and dated historical outputs.

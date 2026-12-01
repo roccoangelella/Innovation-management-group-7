@@ -35,3 +35,5 @@
 | Step 3 adversarial review remediation | `src/step3_review_extract.py`, `src/step3_final.py` | Initial repairs and follow-up extraction; definitive release blocked |
 
 | Dated historical Step 3 corrections | `src/step3_dated.py`, `src/step3_source_audit.py` | Real dated data processed; source-origin helper pending execution; current-firm release blocked |
+
+| Source audit and refitted uncertainty | `src/step3_source_sensitivity.py`, `src/step3_source_audit.py` | Real-data baseline reproduced, source scope verified, 1,000 resamples; relevance labels and title unresolved |
