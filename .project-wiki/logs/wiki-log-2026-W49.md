@@ -7,3 +7,7 @@ User requested publishing previously drafted present-value code for direct execu
 ## Step 3 actual export audit
 
 Verified upload checksums, coverage and first prototype run. Added non-destructive IPR-type/IPC supplemental extraction; no bulk data committed. Actual supplemental execution and final firm scoring pending.
+
+## 2026-12-01 — Step 3 supplement and analysis
+
+Verified both inputs and resolved PI scope. Actual local mature-portfolio ranking, sensitivity, bootstrap and four synthetic tests completed. Added reproducible analysis source, dependencies and tests; updated status, runbook, traceability, registry and open questions. No bulk data committed. Current ownership, relevance and team-level mapping remain open.

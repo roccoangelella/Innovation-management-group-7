@@ -54,4 +54,4 @@ This is a stress test, **not** an unbiased estimate of production precision, rec
 
 ## Step 3 — present value
 
-In TIP, open `41_extract_present_value.ipynb` from the cloned repository root, set PATSTAT edition and last complete year, and Run All. Download `data/step3_local.zip` privately. See [Step 3 runbook](.project-wiki/technical/step3.md) for CLI and offline prototype. PROD execution and final rankings are pending.
+In TIP, open `41_extract_present_value.ipynb` from the cloned repository root, set PATSTAT edition and last complete year, and Run All. Download `data/step3_local.zip` privately. See [Step 3 runbook](.project-wiki/technical/step3.md) for CLI and offline prototype. Original and supplementary PROD exports have been verified. Reproduce the working mature-portfolio ranking with `python src/step3_final.py data/step3_local.zip data/step3_local_supplement.zip outputs/step3_final` after installing `requirements-step3.txt`. Keep input ZIPs and generated family-level data private. Shared company identifiers and current ownership are not yet verified.

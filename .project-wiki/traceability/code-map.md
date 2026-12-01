@@ -29,3 +29,5 @@
 | 2026-11-15 source-verified final positive-only CSV | `src/build_final_humanoid_dataset.py`; `.github/workflows/publish_final_humanoid_csv.yml`; `data/final/humanoid_patents_final.csv` | Verified and published by Actions run 43720922493; 7,102 unique family IDs; original cohort 3,116, novel cohort 3,986; zero cross-cohort overlap; exact output SHA256; human adjudication still pending OQ-001 |
 
 | Step 3 observed coverage gaps | `src/step3_supplement.py` | Follow-up extraction authored; actual PROD upload verified, definitive scoring blocked by coverage and entity mapping |
+
+| Step 3 actual two-export scoring | `src/step3_final.py`, `tests/test_step3_final.py` | Working mature-portfolio analysis executed locally; shared firm IDs and current ownership not verified |

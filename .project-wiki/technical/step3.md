@@ -4,10 +4,10 @@ type: technical
 status: active
 title: Step 3 present value extraction and scoring
 created: '2026-11-30'
-updated: '2026-11-30'
+updated: '2026-12-01'
 tags: []
 related: [TECH-CODEBASE-MAP, TECH-TESTING]
-source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, tests/test_step3.py]
+source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt]
 confidence: confirmed
 ---
 
@@ -35,3 +35,19 @@ User-uploaded step3_local.zip: declared 2026 Autumn / PROD / observation cutoff 
 Local earlier scoring prototype ran on actual upload (2014–2020, five-year citation/grant thresholds, min 10 families, 80% coverage). 1,740 in-window observed families, 1,550 with mature citation counts, 1,368 with CPC-adjusted influence. 506 corporate PSN names with 9 meeting minimum size; 5 pass all coverage gates. Multiple historical SoftBank/Aldebaran name variants among five; UBTECH has only 62.5% eligible influence coverage and Boston Dynamics 78.6%. This is NOT a valid corporate ranking; no final results published. Scope loss may be due to non-PI records, edition drift or another source issue; original CPC SQL also filters PI, so do not assume utility models explain missing records.
 
 Run from TIP root after pull: `python src/step3_supplement.py`. Export all IPR types/counts for the input family IDs and IPC classes for PI applications. Upload `data/step3_local_supplement.zip` privately. Existing export preserved, supplemental live query untested. Use IPC-based cohort normalization as separate sensitivity or consistent baseline only after evaluating coverage (not silently mixing IPC/CPC). Reconcile company aliases and window with Step 2/4 teams before final scores.
+
+## 2026-12-01 — actual supplementary export and mature-portfolio ranking
+
+Both supplementary CSV hashes and row counts match the original-linked manifest. All 5,767 PI families were already represented in the original extraction. Of 1,335 excluded IDs, 1,324 have UM only, five DP only and six are unmatched. IPC covers 5,763 PI families (99.93%) versus CPC 4,334 (75.15%). Primary normalization uses IPC throughout; CPC is sensitivity. Original ZIP SHA256 b15614fb1925291cc2998d5ef5f391b2dc27b9a182b400336322f88305f8f833; supplement ed43c4ce998cce4c943f13475568593440108d93004ced3450118eff07f417c2. Both remain private.
+
+Reproduce from repository root with the private ZIPs:
+
+    python -m pip install -r requirements-step3.txt
+    python src/step3_final.py data/step3_local.zip data/step3_local_supplement.zip outputs/step3_final
+    python -m unittest discover -s tests -p test_step3_final.py -v
+
+Baseline is 2010–2020 earliest available priority/filing years, first publication through 2020, five-year citation horizon through 2025, PI only. Grant snapshot in 2026 restricted to filings through 2020 (not historical as-of 2025), exclude WO and kind T for grant/office measures. 1,890 mature families. Full count by unique applicant-family; PSN company sector plus normalized names, explicit aliases and unique HAN matches for UNKNOWN. Aldebaran/SoftBank Robotics Europe is a historical lineage, not current SoftBank ownership (https://www.softbankrobotics.com/news/20160519a/; https://www.softbankrobotics.com/news/20220412a/). Current assignees and group structures remain unverified. Keep applicant lineage labels, not ownership claims. Sector-selected relevance remains provisional.
+
+Fractional IPC subclass × year means, minimum 10 cohort families before year-only fallback. Influence five-year family pairs; corporate self-citations retained. Success global mature grant rate; volume sector family share; globalization distinct offices. Equal 25% weights and RRF; 20 largest eligible applicant lineages (minimum five mature families, 80% family-level coverage; 22 eligible), 11 at ten-family gate. First four ranks unchanged at stricter gate: Boston Dynamics 88.19, Samsung Electronics 84.97, Aldebaran 84.74, UBTECH 84.13 (20-firm scores). Fixed-shortlist rank correlations: tutorial weights .950; mean .941; office-adjusted grants .970; company-fractional volume .973; minimum across alternatives .879. CPC comparison .965 on 14 common firms; recent three-year comparison .782 on 16. 496 of 500 conditional family resamples valid, rank 5th–95th percentiles Boston Dynamics 1–6, Samsung 1–5, Aldebaran 1–5, UBTECH 1.75–7. Not statistical confidence intervals for patent universe; cohort means and shortlist held fixed.
+
+Four local synthetic tests passed on analysis source (aggregation, aliases, checksum, maturity); actual 20 IDs unique, scores bounded. Generated private CSVs for scores, indicators, alternative scenarios, annual shares, recent portfolios, categorized X/I prior-art shares (only pairs with observed categories, not legal blocking proof), bootstrap intervals and figures. No raw metadata committed. Scoring results are a working mature portfolio analysis, not a financial or current-assignee valuation; shared Step 2/4 company IDs, current ownership and relevance reconciliation remain open. No further TIP query required for this baseline.

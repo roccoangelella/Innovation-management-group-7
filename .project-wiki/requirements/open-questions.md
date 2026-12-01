@@ -20,3 +20,7 @@ confidence: confirmed
 
 
 2026-11-25 reconciliation: OQ-002 partially resolved in design: professor Tutorial 0/02 explicitly uses minimum TLS201 earliest_filing_year across PI family applications as the earliest-priority convention; new export implements that convention. Actual PROD output and historical derivation remain to be checked. OQ-001 still open; Step 1 preview is not a representative validation. OQ-004 remains open for later scoring. See [Step 1 plan](../implementation/step1-plan.md).
+
+## Step 3 integration — 2026-12-01
+
+The earlier missing-family and CPC coverage questions are resolved for the observed PI scope: see [Step 3 runbook](../technical/step3.md). Remaining open: reconcile provisional applicant-lineage IDs with the Step 2 and future-score team, and verify current ownership/assignee and relevance before using the ranking for a deal recommendation. No missing present score should be assigned zero.
