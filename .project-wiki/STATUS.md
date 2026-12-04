@@ -81,3 +81,5 @@ Updated 2026-10-30. Current main includes TIP/PATSTAT candidate export, resumabl
 **2026-12-01 — dated review export verified; historical benchmark revised.** Exact publication citation paths reconcile 33,434 pairs, dated five-year count 9,806; grant outcomes dated; 20 historical lineages only. Independent review release remains blocked. [Runbook](technical/step3.md). Next: pinned source audit ZIP, relevance and entity registry.
 
 **2026-12-01 — pinned source audit and source sensitivity complete.** Verified 7,102 original source records, 5,767 PI; resolved query-origin scope. Refitted 1,000 bootstrap draws, 994 computable / 173 all-eligible. Prepared blinded 100 PI sample, labels pending. Historical-only release; entity and relevance gates remain. See [runbook](technical/step3.md).
+
+**2026-12-04 — first blinded relevance assessment:** verified 100 labels and excerpts; weighted core relevance 71.06% of retained PI, only 51.90% of mature portfolio vs 80.40% other. Extended mature census and repeat blind assessment prepared; final scoring blocked. See [Step 3](technical/step3.md) and [relevance alert](alerts/ALERT-20261204-001.md).

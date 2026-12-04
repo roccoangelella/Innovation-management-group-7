@@ -25,3 +25,7 @@ Verified nine tables and count/pair reconciliation, executed revised historical 
 ## Source audit and refitted uncertainty
 
 Verified pinned source, independent IPR counts and query origin; re-executed dated benchmark, source/threshold sensitivity, 1,000 family resamples; prepared private blinded sample and working entity evidence registry. Corrected origin-field bug for future extraction. No raw extracts or labels committed. Current company release remains blocked.
+
+## [2026-12-04] update | WLOG-20261204-001 | First blinded relevance review
+
+Changed: [Step 3](../technical/step3.md), [status](../STATUS.md), [open questions](../requirements/open-questions.md), [relevance alert](../alerts/ALERT-20261204-001.md), registry and traceability. Summary: verified private review evidence, computed design-based estimates, identified mature-portfolio relevance deficit, prepared repeat sample and exhaustive mature blind audit. No labels or raw patent data committed. OQ-001 partially resolved, OQ-004 still open. Final release blocked.

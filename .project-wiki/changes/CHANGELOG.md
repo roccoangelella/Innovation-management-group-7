@@ -55,3 +55,5 @@
 2026-11-11 — Prepared full production Kaggle submission using both T4 GPUs on the completed 237,538-family corpus. Added a private Hugging Face checkpoint mirror under GitHub/Kaggle credentials, source-pinned notebook, W&B GitHub-secret-only log relay, 30-second aggregate progress and actual GPU telemetry, 300-minute session checkpointing, and workflow artifact retention. No independent positive-label calibration is claimed; live GPU execution and full output completeness are external acceptance gates.
 
 2026-11-11 — Add source-verified dual-T4 continuation from original 128,533-family checkpoint, retaining the original artifact and private credentials; see project status and deployment.
+
+2026-12-04 — Verified first blinded relevance review and stratified estimates; historical Step 3 release remains blocked because estimated mature CORE share is 51.90%. Prepared full mature blinded audit and repeat sample; see [Step 3](../technical/step3.md).
