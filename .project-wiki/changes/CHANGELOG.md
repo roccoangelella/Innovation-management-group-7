@@ -57,3 +57,5 @@
 2026-11-11 — Add source-verified dual-T4 continuation from original 128,533-family checkpoint, retaining the original artifact and private credentials; see project status and deployment.
 
 2026-12-04 — Verified first blinded relevance review and stratified estimates; historical Step 3 release remains blocked because estimated mature CORE share is 51.90%. Prepared full mature blinded audit and repeat sample; see [Step 3](../technical/step3.md).
+
+2026-12-04 — Verified partial extended audit and repeat agreement; split remaining 1740 abstracts into single-batch assignments. Release remains blocked.

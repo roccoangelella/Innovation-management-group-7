@@ -29,3 +29,7 @@ Verified pinned source, independent IPR counts and query origin; re-executed dat
 ## [2026-12-04] update | WLOG-20261204-001 | First blinded relevance review
 
 Changed: [Step 3](../technical/step3.md), [status](../STATUS.md), [open questions](../requirements/open-questions.md), [relevance alert](../alerts/ALERT-20261204-001.md), registry and traceability. Summary: verified private review evidence, computed design-based estimates, identified mature-portfolio relevance deficit, prepared repeat sample and exhaustive mature blind audit. No labels or raw patent data committed. OQ-001 partially resolved, OQ-004 still open. Final release blocked.
+
+## [2026-12-04] update | WLOG-20261204-002 | Partial extended review
+
+Changed: [Step 3](../technical/step3.md), [status](../STATUS.md), [open questions](../requirements/open-questions.md), [alert](../alerts/ALERT-20261204-001.md), traceability and changelog. Verified delivered two batches and repeat agreement; repackaged remaining 18 assignments and blinded disagreement follow-up. OQ-001 partially resolved, OQ-004 still open. No individual labels or raw data committed.

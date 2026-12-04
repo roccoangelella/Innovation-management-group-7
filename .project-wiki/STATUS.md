@@ -83,3 +83,5 @@ Updated 2026-10-30. Current main includes TIP/PATSTAT candidate export, resumabl
 **2026-12-01 — pinned source audit and source sensitivity complete.** Verified 7,102 original source records, 5,767 PI; resolved query-origin scope. Refitted 1,000 bootstrap draws, 994 computable / 173 all-eligible. Prepared blinded 100 PI sample, labels pending. Historical-only release; entity and relevance gates remain. See [runbook](technical/step3.md).
 
 **2026-12-04 — first blinded relevance assessment:** verified 100 labels and excerpts; weighted core relevance 71.06% of retained PI, only 51.90% of mature portfolio vs 80.40% other. Extended mature census and repeat blind assessment prepared; final scoring blocked. See [Step 3](technical/step3.md) and [relevance alert](alerts/ALERT-20261204-001.md).
+
+**2026-12-04 — partial extended review:** 200/1940 labels verified; 150/1890 mature families covered. Repeat agreement 91%, kappa .809; nine disagreements. Remaining 1740 abstracts repackaged into single-batch reviewer ZIPs, nine repeat disagreements separately blinded. Release still blocked.

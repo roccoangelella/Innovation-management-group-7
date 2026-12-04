@@ -38,4 +38,6 @@
 
 | Source audit and refitted uncertainty | `src/step3_source_sensitivity.py`, `src/step3_source_audit.py` | Real-data baseline reproduced, source scope verified, 1,000 resamples; relevance labels and title unresolved |
 
-| Blinded relevance evidence and core-scope release gate | [Step 3 audit](../technical/step3.md), [relevance alert](../alerts/ALERT-20261204-001.md) | First stratified assessment verified; individual mature census and adjudication pending | 
+| Blinded relevance evidence and core-scope release gate | [Step 3 audit](../technical/step3.md), [relevance alert](../alerts/ALERT-20261204-001.md) | First stratified assessment verified; individual mature census and adjudication pending |
+
+| Repeat blinded review | [Step 3 audit](../technical/step3.md) | 91% agreement, kappa .809; 150/1890 mature labels delivered, full census and adjudication pending |
