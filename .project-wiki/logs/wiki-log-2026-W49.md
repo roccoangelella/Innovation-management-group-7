@@ -41,3 +41,5 @@ Added scope scoring and validation tests; real baseline reproduced; private revi
 ## 2026-12-05 — Gemrouter review automation
 
 Added private-plan, benchmark-gated and encrypted resumable review workflow and provenance handling; documented public repository privacy constraints. No reviewer labels or private data committed. Live execution pending secret configuration and dispatch.
+
+2026-12-05 — added credential-free offline CI and synthetic gate/resume tests; private plan filename ignored. No API dispatch.

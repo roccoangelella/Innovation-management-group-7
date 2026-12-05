@@ -89,3 +89,5 @@ Updated 2026-10-30. Current main includes TIP/PATSTAT candidate export, resumabl
 **2026-12-05 — relevance intake implemented and tested:** project-side 40 additional assessments and nine provisional repeat adjudications; 190/1890 mature families covered, 1700 missing. All 20 baseline scores reproduced in new scope scorer; incomplete audit blocks rankings. Proposed cross-step registry and emerging watchlist prepared privately, not approved. See [Step 3](technical/step3.md).
 
 **2026-12-05 — Gemrouter automated review prepared:** benchmark gate, encrypted resumable artifacts, 1700 remaining abstracts; public repo uses private review-plan secret. Live run not dispatched; credentials/quality gate unverified.
+
+Gemrouter offline CI triggered by code push only. Manual dispatch and plan secret still required for production.

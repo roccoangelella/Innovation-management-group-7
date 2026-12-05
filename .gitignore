@@ -23,3 +23,6 @@ outputs/translation/
 /data/step3_local*/
 /data/step3_local*.zip
 /outputs/step3*/
+
+# Private Step 3 review plan; contains encryption key and benchmark references
+STEP3_REVIEW_PLAN.txt

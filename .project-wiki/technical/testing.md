@@ -107,3 +107,5 @@ Added `tests/test_novel_pipeline.py` for a synthetic two-schema translation, non
 2026-12-05 — Three local relevance finalization tests passed (vote, quote/ID validation, IPC refit and eligibility). Actual data baseline reproduced; full census run blocked on 1700 missing labels.
 
 2026-12-05: offline tests for Gemrouter quote/ID validation, benchmark rejection, AES-GCM authentication and second-pass disagreement added; live API execution pending.
+
+Gemrouter offline suite includes synthetic end-to-end gate rejection (no production records) and encrypted resume (no reclassification of validated rows). Push on main runs tests only; manual dispatch required for API use.

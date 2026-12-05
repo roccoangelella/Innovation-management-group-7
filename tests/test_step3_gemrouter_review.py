@@ -1,4 +1,8 @@
-import unittest,os
+import unittest,os,json,tempfile,io,zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+import step3_gemrouter_review as app
 from step3_gemrouter_review import validate,metrics,encrypt,decrypt,merge_decision,BadResponse
 class ReviewTests(unittest.TestCase):
  def setUp(self):
@@ -18,4 +22,42 @@ class ReviewTests(unittest.TestCase):
  def test_disagreement(self):
   self.assertEqual(merge_decision(self.d,{**self.d,"label":"ADJACENT"})["label"],"UNCERTAIN")
   self.assertEqual(merge_decision(self.d,self.d)["label"],"CORE")
+class PipelineTests(unittest.TestCase):
+ def run_fixture(self, directory, wrong=False, fail_after=None, resume=None):
+  # Synthetic inputs only; no real API calls, no private reviewer data.
+  batches={app.BENCH:[{"review_id":"R"+str(i),"abstract_en":"Robot balance control."} for i in range(100)]}
+  batches.update({n:[{"review_id":n,"abstract_en":"Robot balance control."}] for n in app.BATCHES[1:]})
+  ref={r["review_id"]:("CORE" if i<50 else "OUT_OF_SCOPE") for i,r in enumerate(batches[app.BENCH])}
+  key=b"k"*32; calls=[]
+  class MockClient:
+   attempts=0
+   def __init__(self,*a): pass
+   def request(self,rr,model):
+    if fail_after is not None and self.attempts>=fail_after: raise app.Stop("mock quota")
+    self.attempts+=1; calls.extend(r["review_id"] for r in rr)
+    return {r["review_id"]:{"review_id":r["review_id"],"label":"CORE" if wrong else ref.get(r["review_id"],"CORE"),"confidence":"HIGH","evidence_quote":"balance control","reason":"synthetic"} for r in rr}
+  args=SimpleNamespace(source="unused",out=str(directory),model="mock",secondary_model="mock",rpm=20,max_requests=650,max_seconds=6600,resume=resume)
+  with patch.dict(os.environ,{"STEP3_REVIEW_PLAN":"mock"}),patch.object(app,"load_plan",return_value=({"reference":ref},key)),patch.object(app,"materialize",return_value=batches),patch.object(app,"Client",MockClient),patch("builtins.print"):
+   if wrong or fail_after is not None:
+    with self.assertRaises(app.Stop): app.run(args)
+   else: app.run(args)
+  return calls,key
+ def test_failed_gate_blocks_production(self):
+  with tempfile.TemporaryDirectory() as d:
+   calls,key=self.run_fixture(d,wrong=True)
+   self.assertEqual(len(calls),100); self.assertTrue(all(i.startswith("R") for i in calls))
+   with zipfile.ZipFile(io.BytesIO(app.decrypt((Path(d)/"results.zip.enc").read_bytes(),key))) as z:
+    self.assertFalse(json.loads(z.read("REVIEW_PROVENANCE.json"))["benchmark"]["passed"])
+    self.assertFalse(any(n.endswith("_labels.csv") for n in z.namelist()))
+ def test_resume_skips_validated_records(self):
+  with tempfile.TemporaryDirectory() as d:
+   calls,key=self.run_fixture(d,fail_after=26)
+   self.assertEqual(len(calls),101)
+   resume=str(Path(d)/"checkpoint.enc")
+   later,_=self.run_fixture(d,resume=resume)
+   self.assertFalse(set(calls)&set(later))
+   self.assertEqual(len(later),16)
+   with zipfile.ZipFile(io.BytesIO(app.decrypt((Path(d)/"results.zip.enc").read_bytes(),key))) as z:
+    meta=json.loads(z.read("REVIEW_PROVENANCE.json"))
+    self.assertTrue(meta["complete"]); self.assertEqual(len(meta["completed_batches"]),17)
 if __name__=="__main__": unittest.main()
