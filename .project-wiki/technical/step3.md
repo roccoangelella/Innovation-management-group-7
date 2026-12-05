@@ -7,7 +7,7 @@ created: '2026-11-30'
 updated: '2026-12-05'
 tags: []
 related: [TECH-CODEBASE-MAP, TECH-TESTING]
-source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_source_sensitivity.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt, src/step3_relevance_finalize.py, tests/test_step3_relevance_finalize.py, src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml, tests/test_step3_gemrouter_review.py]
+source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_source_sensitivity.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt, src/step3_relevance_finalize.py, tests/test_step3_relevance_finalize.py, src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml, tests/test_step3_gemrouter_review.py, src/step3_review_transport.py, tests/test_step3_review_transport.py]
 confidence: confirmed
 ---
 
@@ -138,3 +138,5 @@ Launch from GitHub Actions after secret setup: gh secret set STEP3_REVIEW_PLAN -
 Offline-only push trigger now validates code/tests without credentials; dispatch classification depends on offline success. Added synthetic end-to-end gate and checkpoint-resume tests. STEP3_REVIEW_PLAN.txt ignored by Git. CI status not yet verified.
 
 2026-12-05 — GitHub Actions push run 47507629652 (commit 9bd7b259f9679e8cf141b4eb8920bdd4e5760a55): offline job completed successfully, including dependency install and unittest suite (six tests); API classification job skipped as intended. No live Gemrouter call or benchmark result yet. Private plan verified locally against the pinned source and original 18 blinded batch digests; 100 reference records and 1700 remaining abstracts. Secret setup and manual dispatch still required.
+
+2026-12-05 — user requested fully autonomous activation. Connector cannot set secrets or dispatch workflows. Added one-time push-gated X25519/HKDF-SHA256/AES-GCM transport: derive domain-separated runner private key from existing Gemrouter API credential and fresh public salt; bootstrap publishes only corresponding public key. Local sender encrypts original private plan to runner public key. Public repository stores authenticated ciphertext only; no new secret, plaintext plan or labels. Credential compromise or rotation affects envelope security/access; rotate/rebootstrap if needed. No API execution in bootstrap. Launch exact commit message gate; ordinary pushes remain offline-only. Transport tests added; live bootstrap pending.

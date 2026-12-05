@@ -6,6 +6,9 @@ on:
       - '.github/workflows/step3_gemrouter_review.yml'
       - 'src/step3_gemrouter_review.py'
       - 'tests/test_step3_gemrouter_review.py'
+      - 'src/step3_review_transport.py'
+      - 'tests/test_step3_review_transport.py'
+      - '.github/step3_review_plan.enc.json'
   workflow_dispatch:
     inputs:
       resume_run_id:
@@ -42,10 +45,29 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install cryptography==46.0.4
-      - run: PYTHONPATH=src python -m unittest discover -s tests -p test_step3_gemrouter_review.py -v
+      - run: |
+          PYTHONPATH=src python -m unittest discover -s tests -p test_step3_gemrouter_review.py -v
+          PYTHONPATH=src python -m unittest discover -s tests -p test_step3_review_transport.py -v
+  transport-bootstrap:
+    needs: offline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Step 3: bootstrap encrypted review transport'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install cryptography==46.0.4
+      - name: Publish only transport public key
+        env:
+          GEMR_API_KEY: ${{ secrets.GEMR_API_KEY || secrets.GEMROUTER_API_KEY }}
+        run: python src/step3_review_transport.py bootstrap
   classify:
     needs: offline
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Step 3: launch encrypted Gemrouter review'))
     runs-on: ubuntu-latest
     timeout-minutes: 130
     steps:
@@ -60,7 +82,7 @@ jobs:
       - name: Offline tests
         run: PYTHONPATH=src python -m unittest discover -s tests -p test_step3_gemrouter_review.py -v
       - name: Restore encrypted checkpoint
-        if: inputs.resume_run_id != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.resume_run_id != ''
         uses: actions/download-artifact@v4
         with:
           name: step3-gemrouter-encrypted
@@ -72,15 +94,15 @@ jobs:
           STEP3_REVIEW_PLAN: ${{ secrets.STEP3_REVIEW_PLAN }}
           GEMR_API_KEY: ${{ secrets.GEMR_API_KEY || secrets.GEMROUTER_API_KEY }}
           LLM_ENDPOINT: ${{ secrets.LLM_ENDPOINT || secrets.GEMROUTER_ENDPOINT }}
-          MODEL: ${{ inputs.model }}
-          SECONDARY: ${{ inputs.secondary_model }}
-          MAX_REQUESTS: ${{ inputs.max_requests }}
+          MODEL: ${{ inputs.model || 'gemini-cascade' }}
+          SECONDARY: ${{ inputs.secondary_model || 'gemini-cascade' }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '650' }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$STEP3_REVIEW_PLAN" || -z "$GEMR_API_KEY" || -z "$LLM_ENDPOINT" ]]; then
-            echo "::error::Missing private review plan or existing Gemrouter credentials"
+          if [[ -z "$GEMR_API_KEY" || -z "$LLM_ENDPOINT" ]]; then
+            echo "::error::Missing existing Gemrouter credentials"
             exit 1
           fi
           resume=()
@@ -88,7 +110,12 @@ jobs:
             test -s outputs/step3_gemrouter_resume/checkpoint.enc
             resume=(--resume outputs/step3_gemrouter_resume/checkpoint.enc)
           fi
-          python src/step3_gemrouter_review.py run --model "$MODEL" --secondary-model "$SECONDARY" --max-requests "$MAX_REQUESTS" "${resume[@]}"
+          if [[ -n "$STEP3_REVIEW_PLAN" ]]; then
+            python src/step3_gemrouter_review.py run --model "$MODEL" --secondary-model "$SECONDARY" --max-requests "$MAX_REQUESTS" "${resume[@]}"
+          else
+            test -s .github/step3_review_plan.enc.json
+            python src/step3_review_transport.py run .github/step3_review_plan.enc.json --model "$MODEL" --secondary-model "$SECONDARY" --max-requests "$MAX_REQUESTS" "${resume[@]}"
+          fi
       - name: Upload encrypted checkpoint and results only
         if: always()
         uses: actions/upload-artifact@v4

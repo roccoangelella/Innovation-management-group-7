@@ -111,3 +111,5 @@ Added `tests/test_novel_pipeline.py` for a synthetic two-schema translation, non
 Gemrouter offline suite includes synthetic end-to-end gate rejection (no production records) and encrypted resume (no reclassification of validated rows). Push on main runs tests only; manual dispatch required for API use.
 
 2026-12-05 — GitHub Actions push run 47507629652 (commit 9bd7b259f9679e8cf141b4eb8920bdd4e5760a55): offline job completed successfully, including dependency install and unittest suite (six tests); API classification job skipped as intended. No live Gemrouter call or benchmark result yet. Private plan verified locally against the pinned source and original 18 blinded batch digests; 100 reference records and 1700 remaining abstracts. Secret setup and manual dispatch still required.
+
+Added roundtrip, tampering and rotated-secret synthetic tests; CI pending.
