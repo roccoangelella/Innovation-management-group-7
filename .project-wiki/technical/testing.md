@@ -113,3 +113,5 @@ Gemrouter offline suite includes synthetic end-to-end gate rejection (no product
 2026-12-05 — GitHub Actions push run 47507629652 (commit 9bd7b259f9679e8cf141b4eb8920bdd4e5760a55): offline job completed successfully, including dependency install and unittest suite (six tests); API classification job skipped as intended. No live Gemrouter call or benchmark result yet. Private plan verified locally against the pinned source and original 18 blinded batch digests; 100 reference records and 1700 remaining abstracts. Secret setup and manual dispatch still required.
 
 Added roundtrip, tampering and rotated-secret synthetic tests; CI pending.
+
+2026-12-05 — corrected bootstrap run 47508128292 succeeded and exposed only the public transport key; eight offline tests passed. Original private plan was compacted and reconstructed locally with exact equality to all 18 batches, 1800 anonymous IDs and 100 reference labels. Sealed using ephemeral X25519/HKDF/AES-GCM; ciphertext only in .github/step3_review_plan.enc.json. Launching benchmark and gated production via exact commit message. No new secret or manual dispatch needed. Live benchmark not yet evaluated.
