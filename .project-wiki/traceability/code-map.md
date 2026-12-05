@@ -43,3 +43,5 @@
 | Repeat blinded review | [Step 3 audit](../technical/step3.md) | 91% agreement, kappa .809; 150/1890 mature labels delivered, full census and adjudication pending |
 
 | Relevance-aware scoring and incomplete-input gate | `src/step3_relevance_finalize.py`, `tests/test_step3_relevance_finalize.py` | Real-data baseline reproduced, 3 local tests passed; 1700 classifications pending, historical-only |
+
+| Automated remaining abstract assessment | src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml | Benchmark and validated output gates implemented; live execution pending |

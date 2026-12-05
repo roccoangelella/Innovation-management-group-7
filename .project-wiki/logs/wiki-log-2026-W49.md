@@ -37,3 +37,7 @@ Changed: [Step 3](../technical/step3.md), [status](../STATUS.md), [open question
 ## [2026-12-05] update | WLOG-20261205-001 | Scope scoring and review intake
 
 Added scope scoring and validation tests; real baseline reproduced; private review ledger, 40 project-side assessments, nine provisional disagreement assessments, coverage bounds and proposed company registry prepared. Updated Step 3, status, questions, alert, code map, traceability and registry. No raw data or individual labels committed. Remaining reviewer batches 02–18; current title, shared universe, recall and final review unresolved.
+
+## 2026-12-05 — Gemrouter review automation
+
+Added private-plan, benchmark-gated and encrypted resumable review workflow and provenance handling; documented public repository privacy constraints. No reviewer labels or private data committed. Live execution pending secret configuration and dispatch.

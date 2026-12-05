@@ -99,3 +99,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `src/step3_source_sensitivity.py`: actual-source subset sensitivity, refitted sector-family bootstrap and blinded sample; uses private ZIPs and dated historical outputs.
 
 - `src/step3_relevance_finalize.py`: validated review intake, provisional majority decisions, coverage bounds and gated strict/extended scope scoring; `tests/test_step3_relevance_finalize.py` verifies vote, validation, refitting and eligibility. Private data stay outside Git.
+
+- src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml: benchmark-gated semantic API review, encrypted checkpoint and results, no public plaintext; tests in tests/test_step3_gemrouter_review.py.

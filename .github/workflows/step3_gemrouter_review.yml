@@ -1,0 +1,82 @@
+name: Step 3 blinded relevance review (Gemrouter)
+on:
+  workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: "Prior run ID with encrypted checkpoint (blank for first run)"
+        type: string
+        required: false
+      model:
+        description: "Primary Gemrouter model"
+        type: string
+        default: gemini-cascade
+      secondary_model:
+        description: "Second-pass model (same cascade by default; not independent)"
+        type: string
+        default: gemini-cascade
+      max_requests:
+        description: "Maximum API attempts this run (including benchmark and retries)"
+        type: string
+        default: "650"
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: step3-gemrouter-review
+  cancel-in-progress: false
+jobs:
+  classify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install encryption dependency
+        run: python -m pip install cryptography==46.0.4
+      - name: Offline tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -p test_step3_gemrouter_review.py -v
+      - name: Restore encrypted checkpoint
+        if: inputs.resume_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: step3-gemrouter-encrypted
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+          path: outputs/step3_gemrouter_resume
+      - name: Benchmark and classify, only if gate passes
+        env:
+          STEP3_REVIEW_PLAN: ${{ secrets.STEP3_REVIEW_PLAN }}
+          GEMR_API_KEY: ${{ secrets.GEMR_API_KEY || secrets.GEMROUTER_API_KEY }}
+          LLM_ENDPOINT: ${{ secrets.LLM_ENDPOINT || secrets.GEMROUTER_ENDPOINT }}
+          MODEL: ${{ inputs.model }}
+          SECONDARY: ${{ inputs.secondary_model }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$STEP3_REVIEW_PLAN" || -z "$GEMR_API_KEY" || -z "$LLM_ENDPOINT" ]]; then
+            echo "::error::Missing private review plan or existing Gemrouter credentials"
+            exit 1
+          fi
+          resume=()
+          if [[ -n "$RESUME_RUN_ID" ]]; then
+            test -s outputs/step3_gemrouter_resume/checkpoint.enc
+            resume=(--resume outputs/step3_gemrouter_resume/checkpoint.enc)
+          fi
+          python src/step3_gemrouter_review.py run --model "$MODEL" --secondary-model "$SECONDARY" --max-requests "$MAX_REQUESTS" "${resume[@]}"
+      - name: Upload encrypted checkpoint and results only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step3-gemrouter-encrypted
+          path: |
+            outputs/step3_gemrouter/checkpoint.enc
+            outputs/step3_gemrouter/results.zip.enc
+          retention-days: 30
+          if-no-files-found: warn

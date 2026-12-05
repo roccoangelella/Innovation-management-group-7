@@ -79,10 +79,13 @@ def run(root,dated,key,first,review_files,out,local_batch=None,third=None):
     got={}; origin={}
     for p in review_files:
         with zipfile.ZipFile(p) as z:
+            provenance='EXTERNAL_AI_REVIEW'
+            if 'REVIEW_PROVENANCE.json' in z.namelist():
+                meta=json.loads(z.read('REVIEW_PROVENANCE.json')); check(meta.get('method')=='GEMROUTER_AI_REVIEW' and (meta.get('benchmark') or {}).get('passed') is True,'invalid Gemrouter provenance'); provenance='GEMROUTER_AI_REVIEW'
             for n in z.namelist():
                 b=Path(n).name.removesuffix('_labels.csv')
                 if b not in batches: continue
-                check(b not in got,'duplicate batch '+b); got[b]=validate(pd.read_csv(z.open(n)),abstracts,batches[b].review_id); origin[b]='EXTERNAL_AI_REVIEW'
+                check(b not in got,'duplicate batch '+b); got[b]=validate(pd.read_csv(z.open(n)),abstracts,batches[b].review_id); origin[b]=provenance
     if local_batch:
         b='batch_19'; check(b not in got,'local batch overlaps external review'); got[b]=validate(pd.read_csv(local_batch),abstracts,batches[b].review_id); origin[b]='PROJECT_AI_REVIEW'
     check('batch_00_repeat_100' in got,'repeat batch absent'); second=got['batch_00_repeat_100'].set_index('review_id'); disputed=first.index[first.label.ne(second.label)]
