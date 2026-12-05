@@ -43,3 +43,5 @@ Added scope scoring and validation tests; real baseline reproduced; private revi
 Added private-plan, benchmark-gated and encrypted resumable review workflow and provenance handling; documented public repository privacy constraints. No reviewer labels or private data committed. Live execution pending secret configuration and dispatch.
 
 2026-12-05 — added credential-free offline CI and synthetic gate/resume tests; private plan filename ignored. No API dispatch.
+
+2026-12-05 — GitHub Actions push run 47507629652 (commit 9bd7b259f9679e8cf141b4eb8920bdd4e5760a55): offline job completed successfully, including dependency install and unittest suite (six tests); API classification job skipped as intended. No live Gemrouter call or benchmark result yet. Private plan verified locally against the pinned source and original 18 blinded batch digests; 100 reference records and 1700 remaining abstracts. Secret setup and manual dispatch still required.

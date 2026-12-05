@@ -91,3 +91,5 @@ Updated 2026-10-30. Current main includes TIP/PATSTAT candidate export, resumabl
 **2026-12-05 — Gemrouter automated review prepared:** benchmark gate, encrypted resumable artifacts, 1700 remaining abstracts; public repo uses private review-plan secret. Live run not dispatched; credentials/quality gate unverified.
 
 Gemrouter offline CI triggered by code push only. Manual dispatch and plan secret still required for production.
+
+2026-12-05 — GitHub Actions push run 47507629652 (commit 9bd7b259f9679e8cf141b4eb8920bdd4e5760a55): offline job completed successfully, including dependency install and unittest suite (six tests); API classification job skipped as intended. No live Gemrouter call or benchmark result yet. Private plan verified locally against the pinned source and original 18 blinded batch digests; 100 reference records and 1700 remaining abstracts. Secret setup and manual dispatch still required.
