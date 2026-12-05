@@ -85,3 +85,5 @@ Updated 2026-10-30. Current main includes TIP/PATSTAT candidate export, resumabl
 **2026-12-04 — first blinded relevance assessment:** verified 100 labels and excerpts; weighted core relevance 71.06% of retained PI, only 51.90% of mature portfolio vs 80.40% other. Extended mature census and repeat blind assessment prepared; final scoring blocked. See [Step 3](technical/step3.md) and [relevance alert](alerts/ALERT-20261204-001.md).
 
 **2026-12-04 — partial extended review:** 200/1940 labels verified; 150/1890 mature families covered. Repeat agreement 91%, kappa .809; nine disagreements. Remaining 1740 abstracts repackaged into single-batch reviewer ZIPs, nine repeat disagreements separately blinded. Release still blocked.
+
+**2026-12-05 — relevance intake implemented and tested:** project-side 40 additional assessments and nine provisional repeat adjudications; 190/1890 mature families covered, 1700 missing. All 20 baseline scores reproduced in new scope scorer; incomplete audit blocks rankings. Proposed cross-step registry and emerging watchlist prepared privately, not approved. See [Step 3](technical/step3.md).

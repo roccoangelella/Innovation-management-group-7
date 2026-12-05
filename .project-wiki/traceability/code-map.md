@@ -41,3 +41,5 @@
 | Blinded relevance evidence and core-scope release gate | [Step 3 audit](../technical/step3.md), [relevance alert](../alerts/ALERT-20261204-001.md) | First stratified assessment verified; individual mature census and adjudication pending |
 
 | Repeat blinded review | [Step 3 audit](../technical/step3.md) | 91% agreement, kappa .809; 150/1890 mature labels delivered, full census and adjudication pending |
+
+| Relevance-aware scoring and incomplete-input gate | `src/step3_relevance_finalize.py`, `tests/test_step3_relevance_finalize.py` | Real-data baseline reproduced, 3 local tests passed; 1700 classifications pending, historical-only |

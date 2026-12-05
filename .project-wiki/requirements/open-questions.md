@@ -36,3 +36,5 @@ OQ-001 and OQ-004 remain open. No current company ranking/target recommendation 
 2026-12-04: OQ-001 partially resolved: first AI-assisted blinded stratified sample gives core relevance 71.06% overall and 51.90% mature; independent agreement, complete mature labels, recall evidence and adjudication still open. See [relevance alert](../alerts/ALERT-20261204-001.md). OQ-004 remains open for shared current-company universe and ownership.
 
 2026-12-04: OQ-001 partially resolved further: independent AI-assisted repeat agreement 91% (kappa .809); 9 disagreements pending adjudication. Extended mature census only 150/1890 reviewed, 1740 pending. OQ-004 unchanged. See [Step 3 audit](../technical/step3.md).
+
+2026-12-05: OQ-001 still open. 190 mature families have provisional labels (150 externally reviewed and 40 project-side), 1700 missing; nine provisional majority decisions, not independent gold adjudication. OQ-004 remains open, proposed cross-step registry not accepted by Step 4 and patent title unverified.

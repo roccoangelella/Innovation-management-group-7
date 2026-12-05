@@ -59,3 +59,5 @@
 2026-12-04 — Verified first blinded relevance review and stratified estimates; historical Step 3 release remains blocked because estimated mature CORE share is 51.90%. Prepared full mature blinded audit and repeat sample; see [Step 3](../technical/step3.md).
 
 2026-12-04 — Verified partial extended audit and repeat agreement; split remaining 1740 abstracts into single-batch assignments. Release remains blocked.
+
+2026-12-05 — Implemented gated relevance-aware historical scoring and review intake. Reproduced baseline on actual data; 190/1890 reviewed, no corrected rankings released.

@@ -97,3 +97,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `src/step3_dated.py`: three-archive dated historical benchmark, fixed-universe sensitivity, group scenario, recent observed applicant names. `src/step3_source_audit.py`: private pinned-source and IPR reconciliation helper.
 
 - `src/step3_source_sensitivity.py`: actual-source subset sensitivity, refitted sector-family bootstrap and blinded sample; uses private ZIPs and dated historical outputs.
+
+- `src/step3_relevance_finalize.py`: validated review intake, provisional majority decisions, coverage bounds and gated strict/extended scope scoring; `tests/test_step3_relevance_finalize.py` verifies vote, validation, refitting and eligibility. Private data stay outside Git.
