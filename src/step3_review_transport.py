@@ -1,7 +1,7 @@
 """One-time encrypted plan transport using the already configured Gemrouter secret.
 Never print credentials, derived private keys, plaintext plans, or decrypted results.
 """
-import base64, json, os, sys
+import base64, csv, hashlib, io, json, os, struct, sys, zlib
 from pathlib import Path
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
@@ -36,11 +36,34 @@ def unseal(env):
     if pub(runner)!=recipient: raise ValueError("Existing secret rotated or recipient mismatch")
     key=derive(runner.exchange(X25519PublicKey.from_public_bytes(sender)),salt,b"envelope")
     return AESGCM(key).decrypt(un64(env["nonce"]),un64(env["ciphertext"]),DOMAIN+salt+recipient+sender)
+def unpack_plan(payload,source="data/final/humanoid_patents_final.csv"):
+    """Compact authenticated transport only. Reconstruct the original exact plan."""
+    import step3_gemrouter_review as app
+    raw=zlib.decompress(payload)
+    if len(raw)!=32+32+100+3600: raise ValueError("Invalid compact plan size")
+    key,digest,labels,positions=raw[:32],raw[32:64],raw[64:164],raw[164:]
+    source_bytes=Path(source).read_bytes()
+    if app.sha(source_bytes)!=app.SOURCE_SHA: raise ValueError("Source mismatch")
+    rows=list(csv.DictReader(io.StringIO(source_bytes.decode("utf-8-sig"),newline="")))
+    ix=struct.unpack(">1800H",positions)
+    if len(set(ix))!=1800 or max(ix)>=len(rows) or max(labels)>3: raise ValueError("Invalid compact indices")
+    plan={"version":1,"source_sha256":app.SOURCE_SHA,"encryption_key":b64(key),"reference":{},"batches":{}}
+    for j,name in enumerate(app.BATCHES):
+        rr=[]; pairs=[]
+        for k,pos in enumerate(ix[j*100:(j+1)*100]):
+            i=f"R{k+1:03d}" if j==0 else f"M{j*100+k+1:04d}"
+            row=rows[pos]
+            pairs.append([i,row["docdb_family_id"]]); rr.append({"review_id":i,"abstract_en":row["abstract_en"]})
+            if j==0: plan["reference"][i]=app.LABELS[labels[k]]
+        plan["batches"][name]={"pairs":pairs,"sha256":app.sha(app.canon(rr))}
+    canonical=app.canon(plan)
+    if hashlib.sha256(canonical).digest()!=digest: raise ValueError("Reconstructed plan differs")
+    return b64(zlib.compress(canonical,9))
 def main():
     if sys.argv[1:]==["bootstrap"]: bootstrap(); return
     if len(sys.argv)>=3 and sys.argv[1]=="run":
         plain=unseal(json.loads(Path(sys.argv[2]).read_text()))
-        os.environ["STEP3_REVIEW_PLAN"]=plain.decode("ascii")
+        os.environ["STEP3_REVIEW_PLAN"]=unpack_plan(plain)
         import step3_gemrouter_review as review
         sys.argv=[sys.argv[0],"run"]+sys.argv[3:]
         review.main(); return
