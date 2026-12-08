@@ -73,4 +73,25 @@ class PipelineTests(unittest.TestCase):
    self.assertEqual(later,["batch_02"])
    with zipfile.ZipFile(io.BytesIO(app.decrypt((Path(d)/"results.zip.enc").read_bytes(),key))) as z:
     self.assertTrue(json.loads(z.read("REVIEW_PROVENANCE.json"))["complete"])
+class RateLimitTests(unittest.TestCase):
+ def test_retry_after(self):
+  self.assertEqual(app.retry_delay("120"),120)
+  self.assertEqual(app.retry_delay("Thu, 01 Jan 1970 00:02:00 GMT",now=0),120)
+  self.assertEqual(app.retry_delay("bad"),0)
+ def test_429_cooldown_then_success(self):
+  client=app.Client("https://example.invalid","test",4,100,6600)
+  with patch.object(client,"one",side_effect=[app.RateLimited(420),{"ok":1}]),patch.object(app.time,"sleep") as sleep,patch("builtins.print"):
+   self.assertEqual(client.request([],"mock"),{"ok":1})
+   sleep.assert_called_once_with(420)
+ def test_long_retry_after_stops_without_retry(self):
+  client=app.Client("https://example.invalid","test",4,100,6600)
+  with patch.object(client,"one",side_effect=app.RateLimited(86400)) as one,patch.object(app.time,"sleep") as sleep:
+   with self.assertRaises(app.Stop): client.request([],"mock")
+   self.assertEqual(one.call_count,1); sleep.assert_not_called()
+ def test_persistent_rate_limit_is_bounded(self):
+  client=app.Client("https://example.invalid","test",4,100,6600)
+  with patch.object(client,"one",side_effect=app.RateLimited(0)) as one,patch.object(app.time,"sleep") as sleep,patch("builtins.print"):
+   with self.assertRaises(app.Stop): client.request([],"mock")
+   self.assertEqual(one.call_count,5)
+   self.assertEqual([x.args[0] for x in sleep.call_args_list],[300,600,1200,1800])
 if __name__=="__main__": unittest.main()
