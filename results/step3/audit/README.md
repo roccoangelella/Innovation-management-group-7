@@ -23,3 +23,7 @@
 | L01 | Versioned plots; re-render from final approved roster |
 
 Use the separate private reviewer packet for full reproduction. The quantitative analysis may be presented as historical applicant-lineage performance, not monetary or current patent title value. The professor's Step 3 suggested indicators and Tutorial 4 are followed with explicit design choices. Final approval requires an independent reviewer and the Step 4 common universe; targeted legal due diligence is required before deal recommendation.
+
+## Latest release disposition (2026-12-08)
+
+The external independent review is complete. Its verdicts remain computational PASS, historical CONDITIONAL PASS, current-company/Magic Quadrant FAIL. See [post-review release](post_review/README.md) for precise definitions, additional robustness checks and remaining gates. This later disposition supersedes earlier statements that the external review is pending. No frozen labels or scores changed. Influence counts each distinct other citing family once if at least one observed citation-bearing publication is dated on or after the cited family's first publication and on or before its fifth calendar anniversary. Multiple qualifying publications of one citing family count once. Publication date proxies the unobserved citation event date. It is not necessarily the earliest observed publication of the citing/cited pair.

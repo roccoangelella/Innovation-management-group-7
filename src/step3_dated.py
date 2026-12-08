@@ -1,4 +1,10 @@
-"""Dated historical applicant benchmark. NOT a current company valuation."""
+"""Dated historical applicant benchmark. NOT a current company valuation.
+
+Citation timing: count each other citing family once if ANY observed citation-bearing
+publication falls within the inclusive window from cited-family first publication to
+its horizon anniversary. This publication date proxies citation-event time; it is
+not necessarily the earliest publication of a pair. See post-review sensitivity.
+"""
 import argparse, hashlib, json, zipfile
 from pathlib import Path
 import numpy as np

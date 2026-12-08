@@ -53,3 +53,5 @@
 | Corporate identity screening and attribution sensitivity | `results/step3/corporate/` | Historical baselines reproduced; disputed Union Brother held out of proposed standalone roster; group scenario explicit; legal title and Step 4 alignment open |
 
 | Final independently implemented numerical audit | `results/step3/audit/` | 87 checksum entries, 21 tables, 11,340 family cells, 307 company cells, 1,940 quotes; PASS historical-only; external sign-off not obtained |
+
+| External independent review and post-review corrections | `results/step3/audit/post_review/`, `src/step3_dated.py` | Computational PASS, historical CONDITIONAL PASS, current-company FAIL; citation wording corrected, extra sensitivity reproduced, no frozen scores or labels changed; private replay hardened |

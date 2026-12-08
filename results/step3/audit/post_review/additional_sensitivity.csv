@@ -1,0 +1,7 @@
+scope,scenario,ranked,winner,ubtech_rank,rho
+core,family_weighted_grant,19,DISNEY ENTERPRISES,3.0,0.9947368421052633
+core,EP_only_exploratory,4,ALDEBARAN,,0.7999999999999999
+core,earliest_pair_date,19,UBTECH ROBOTICS,1.0,0.9982456140350876
+extended,family_weighted_grant,20,BOSTON DYNAMICS,2.0,0.9909774436090224
+extended,EP_only_exploratory,5,ALDEBARAN,,-0.0999999999999999
+extended,earliest_pair_date,20,BOSTON DYNAMICS,2.0,0.9984962406015038

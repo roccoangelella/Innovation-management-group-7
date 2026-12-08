@@ -1,0 +1,48 @@
+{
+  "n": 100,
+  "agreement": 0.83,
+  "kappa": 0.66932503404007,
+  "confusion_labels": [
+    "CORE",
+    "ADJACENT",
+    "OUT_OF_SCOPE",
+    "UNCERTAIN"
+  ],
+  "confusion_matrix": [
+    [
+      62,
+      7,
+      1,
+      0
+    ],
+    [
+      0,
+      12,
+      7,
+      0
+    ],
+    [
+      0,
+      0,
+      8,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      1
+    ]
+  ],
+  "core_precision": 1,
+  "core_recall": 0.8857142857142857,
+  "core_f1": 0.9393939393939394,
+  "broad_precision": 0.9878048780487805,
+  "broad_recall": 0.9101123595505618,
+  "broad_f1": 0.9473684210526315,
+  "reference_type": "provisional AI consensus; not human truth",
+  "artifact_sha256": "f275db4b1972e7aadc7b490a6a54cbe5b4922f26594044d4416ff606c1b9cf65",
+  "decrypted_production_zip_sha256": "18a769b72217bca4e028c4a4ec4b5d80a241abbaeff290433635a49f6cff87c6",
+  "local_authentication": "AES-GCM authenticated and plan digest matched; decrypted production ZIP byte-identical to retained output",
+  "independent_review_authentication": "not performed by external reviewer"
+}

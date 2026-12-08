@@ -1,0 +1,21 @@
+{
+  "external_review_sha256": "32d5ea0e5ab88dca901da890c6f2ff2e729f78fd4e14dd8a35d609a54cef13a1",
+  "review_verdicts": [
+    "PASS",
+    "CONDITIONAL PASS",
+    "FAIL"
+  ],
+  "replayed_independent_comparisons": 36,
+  "cells": 2115,
+  "max_absolute_difference": 5.684341886080803e-14,
+  "optimized_intake_exit": 0,
+  "optimized_corporate_exit": 0,
+  "tampered_input_rejected": true,
+  "explicit_assertions_replaced": {
+    "intake": 35,
+    "corporate": 5
+  },
+  "benchmark_recomputed": true,
+  "frozen_scores_changed": false,
+  "frozen_labels_changed": false
+}
