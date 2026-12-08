@@ -1,0 +1,79 @@
+{
+  "package_entries_verified": 87,
+  "table_entries_verified": 21,
+  "family_metric_cells_checked": 11340,
+  "ranking_cells_checked": 307,
+  "mature_families": 1890,
+  "ledger_rows": 1940,
+  "ledger_quotes_verified": 1940,
+  "labels": {
+    "CORE": 1243,
+    "ADJACENT": 337,
+    "OUT_OF_SCOPE": 289,
+    "UNCERTAIN": 21
+  },
+  "citations": 9806,
+  "grants": 1436,
+  "registry_rows": 21,
+  "scenarios": [
+    {
+      "scope": "core",
+      "families": 1243,
+      "ranked": 19,
+      "winner": "DISNEY ENTERPRISES",
+      "group_ranked": 17,
+      "group_winner": "UBTECH ROBOTICS",
+      "group_ubtech_rank": 1
+    },
+    {
+      "scope": "extended",
+      "families": 1580,
+      "ranked": 20,
+      "winner": "BOSTON DYNAMICS",
+      "group_ranked": 17,
+      "group_winner": "HYUNDAI + BOSTON DYNAMICS (HYPOTHETICAL UNION)",
+      "group_ubtech_rank": 2
+    }
+  ],
+  "additional_sensitivity": [
+    {
+      "scope": "core",
+      "scenario": "minimum_10",
+      "ranked": 8,
+      "winner": "ALDEBARAN",
+      "ubtech_rank": 3,
+      "common": 8,
+      "spearman": 0.7142857142857144
+    },
+    {
+      "scope": "core",
+      "scenario": "fractional_company_links",
+      "ranked": 19,
+      "winner": "DISNEY ENTERPRISES",
+      "ubtech_rank": 4,
+      "common": 19,
+      "spearman": 0.975438596491228
+    },
+    {
+      "scope": "extended",
+      "scenario": "minimum_10",
+      "ranked": 8,
+      "winner": "UBTECH ROBOTICS",
+      "ubtech_rank": 1,
+      "common": 8,
+      "spearman": 0.9285714285714287
+    },
+    {
+      "scope": "extended",
+      "scenario": "fractional_company_links",
+      "ranked": 20,
+      "winner": "UBTECH ROBOTICS",
+      "ubtech_rank": 1,
+      "common": 20,
+      "spearman": 0.9458646616541352
+    }
+  ],
+  "verdict": "PASS_HISTORICAL_ONLY",
+  "external_independent_review": false,
+  "current_title_verified": false
+}

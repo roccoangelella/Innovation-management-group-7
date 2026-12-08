@@ -107,3 +107,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `results/step3/historical/`: aggregate relevance-corrected historical strict and extended scores, scenario comparisons and bootstrap diagnostics. Private full-precision result package contains replay/intake, scope robustness scripts and charts. Never commit individual labels or family-level PATSTAT records.
 
 - `results/step3/corporate/`: corporate evidence registry, watchlist, and aggregate scenario summary. Full executable scenario and registry scripts supplied in corporate reconciliation package. Raw PATSTAT and individual labels remain private.
+
+- `results/step3/audit/`: aggregate independent-arithmetic audit and residual-risk reconciliation. Executable audit.py and exact private inputs are in the separate reviewer packet (not public Git).
