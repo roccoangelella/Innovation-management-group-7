@@ -1,0 +1,29 @@
+scope,scenario,families,ranked,common,spearman_common,winner,top4_overlap
+core,baseline_RRF,1243,19,19,1.00000000,DISNEY ENTERPRISES,4
+core,weighted_mean_equal,1243,19,19,0.92631579,ALDEBARAN,3
+core,tutorial_example_weights,1243,19,19,0.96140351,DISNEY ENTERPRISES,3
+core,volume_emphasis,1243,19,19,0.95614035,UBTECH ROBOTICS,3
+core,omit_influence,1243,19,19,0.92443025,UBTECH ROBOTICS,3
+core,omit_volume,1243,19,19,0.91578947,DISNEY ENTERPRISES,3
+core,omit_success,1243,19,19,0.92456140,ALDEBARAN,3
+core,omit_globalization,1243,19,19,0.98947368,DISNEY ENTERPRISES,3
+core,c_equal_actual_roster,1243,19,19,0.99824561,DISNEY ENTERPRISES,3
+core,office_adjusted_refit,1243,19,19,0.94690663,UBTECH ROBOTICS,3
+core,3yr_same_cohort,1243,19,19,0.985965,UBTECH ROBOTICS,3
+core,uncertain_included_fixed,1264,19,19,0.99649123,UBTECH ROBOTICS,3
+core,uncertain_included_reselected,1264,19,19,0.99649123,UBTECH ROBOTICS,3
+core,hypothetical_group_union_exclude_aldebaran,1243,18,17,0.99693458,DISNEY ENTERPRISES,2
+extended,baseline_RRF,1580,20,20,1.00000000,BOSTON DYNAMICS,4
+extended,weighted_mean_equal,1580,20,20,0.90977444,ALDEBARAN,3
+extended,tutorial_example_weights,1580,20,20,0.96992481,BOSTON DYNAMICS,3
+extended,volume_emphasis,1580,20,20,0.96090226,UBTECH ROBOTICS,3
+extended,omit_influence,1580,20,20,0.93042504,UNION BROTHER MACHINERY COMPANY,3
+extended,omit_volume,1580,20,20,0.90375940,BOSTON DYNAMICS,2
+extended,omit_success,1580,20,20,0.93984962,ALDEBARAN,3
+extended,omit_globalization,1580,20,20,0.944361,UBTECH ROBOTICS,3
+extended,c_equal_actual_roster,1580,20,20,1.00000000,BOSTON DYNAMICS,4
+extended,office_adjusted_refit,1580,20,20,0.94285714,UBTECH ROBOTICS,4
+extended,3yr_same_cohort,1580,20,20,0.97142857,BOSTON DYNAMICS,3
+extended,uncertain_included_fixed,1601,20,20,0.99097744,BOSTON DYNAMICS,4
+extended,uncertain_included_reselected,1601,20,20,0.99097744,BOSTON DYNAMICS,4
+extended,hypothetical_group_union_exclude_aldebaran,1580,18,17,0.99019608,HYUNDAI + BOSTON DYNAMICS (HYPOTHETICAL UNION),2

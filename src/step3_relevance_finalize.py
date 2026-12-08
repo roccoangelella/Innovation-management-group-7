@@ -57,10 +57,10 @@ def score(q,cls,owners,roster=None):
         t.loc[e.index,'present_score']=sc; t.loc[e.index,'present_rank']=sc.rank(ascending=False,method='min')
     t['release_status']='HISTORICAL_ONLY'; return t.sort_values('present_rank')
 
-def run(root,dated,key,first,review_files,out,local_batch=None,third=None):
+def run(root,dated,key,first,review_files,out,local_batch=None,third=None,dated_snapshot=None):
     root,dated,out=map(Path,(root,dated,out)); out.mkdir(parents=True,exist_ok=False)
     # Use verified dated benchmark archive; revalidate each archived CSV against the frozen manifest of hashes.
-    with zipfile.ZipFile(root/'step3_dated_remediation.zip') as z:
+    with zipfile.ZipFile(dated_snapshot or root/'step3_dated_remediation.zip') as z:
         for line in z.read('SHA256SUMS.txt').decode().splitlines():
             h,n=line.split(maxsplit=1); n=n.lstrip('*'); check(sha(z.read(n))==h,'dated package hash '+n)
         for n in ['dated_family_indicators.csv','historical_present_scores.csv','applicant_mapping.csv']:
@@ -81,7 +81,7 @@ def run(root,dated,key,first,review_files,out,local_batch=None,third=None):
         with zipfile.ZipFile(p) as z:
             provenance='EXTERNAL_AI_REVIEW'
             if 'REVIEW_PROVENANCE.json' in z.namelist():
-                meta=json.loads(z.read('REVIEW_PROVENANCE.json')); check(meta.get('method')=='GEMROUTER_AI_REVIEW' and (meta.get('benchmark') or {}).get('passed') is True,'invalid Gemrouter provenance'); provenance='GEMROUTER_AI_REVIEW'
+                meta=json.loads(z.read('REVIEW_PROVENANCE.json')); check(meta.get('method')=='GEMROUTER_AI_REVIEW' and (meta.get('benchmark') or {}).get('passed') is True and meta.get('complete') is True,'invalid or incomplete Gemrouter provenance'); provenance='GEMROUTER_AI_REVIEW'
             for n in z.namelist():
                 b=Path(n).name.removesuffix('_labels.csv')
                 if b not in batches: continue
@@ -104,7 +104,7 @@ def run(root,dated,key,first,review_files,out,local_batch=None,third=None):
     baseline=score(q,cls,owners); check(np.allclose(baseline.loc[base.index,M+['present_score','present_rank']],base[M+['present_score','present_rank']],rtol=1e-10,atol=1e-12),'baseline reproduction failed')
     mature=decisions[decisions.mature].set_index(K); links=owners[owners[K].isin(q.index)].merge(mature[['resolved_label']],left_on=K,right_index=True,how='left'); coverage=pd.crosstab(links.firm,links.resolved_label.fillna('MISSING')).reindex(columns=L+['MISSING'],fill_value=0); coverage['total']=coverage.sum(axis=1); coverage['core_lower']=coverage.CORE; coverage['core_upper']=coverage.CORE+coverage.UNCERTAIN+coverage.MISSING; coverage['broad_lower']=coverage.CORE+coverage.ADJACENT; coverage['broad_upper']=coverage.broad_lower+coverage.UNCERTAIN+coverage.MISSING; coverage.loc[base.index].to_csv(out/'portfolio_relevance_bounds.csv')
     complete=set(mature.index)==set(q.index) and mature.resolved_label.notna().all()
-    status={'baseline_reproduced':True,'mature_population':len(q),'mature_reviewed':len(mature),'mature_resolved':int(mature.resolved_label.notna().sum()),'mature_missing':len(q)-len(mature),'mature_counts':mature.resolved_label.fillna('UNRESOLVED').value_counts().to_dict(),'external_mature_labels':int(mature.review_provenance.eq('EXTERNAL_AI_REVIEW').sum()),'completed_batches':sorted(got),'missing_batches':sorted(set(batches)-set(got)),'repeat_disagreements':len(disputed),'repeat_unresolved':int(decisions.loc[disputed,'resolved_label'].isna().sum()),'complete':bool(complete),'release':'HISTORICAL_ONLY; current ownership and recall not verified'}
+    status={'baseline_reproduced':True,'mature_population':len(q),'mature_reviewed':len(mature),'mature_resolved':int(mature.resolved_label.notna().sum()),'mature_missing':len(q)-len(mature),'mature_counts':mature.resolved_label.fillna('UNRESOLVED').value_counts().to_dict(),'external_mature_labels':int(mature.review_provenance.eq('EXTERNAL_AI_REVIEW').sum()),'gemrouter_mature_labels':int(mature.review_provenance.eq('GEMROUTER_AI_REVIEW').sum()),'mature_provenance_counts':mature.review_provenance.value_counts().to_dict(),'completed_batches':sorted(got),'missing_batches':sorted(set(batches)-set(got)),'repeat_disagreements':len(disputed),'repeat_unresolved':int(decisions.loc[disputed,'resolved_label'].isna().sum()),'complete':bool(complete),'release':'HISTORICAL_ONLY; current ownership and recall not verified'}
     if complete:
         for name,labels in [('core',['CORE']),('extended',['CORE','ADJACENT']),('core_uncertain',['CORE','UNCERTAIN']),('extended_uncertain',['CORE','ADJACENT','UNCERTAIN'])]:
             subset=q.loc[mature.index[mature.resolved_label.isin(labels)]]
@@ -112,4 +112,4 @@ def run(root,dated,key,first,review_files,out,local_batch=None,third=None):
     (out/'status.json').write_text(json.dumps(status,indent=2)); print(json.dumps(status,indent=2))
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('root');p.add_argument('dated');p.add_argument('key');p.add_argument('first');p.add_argument('out');p.add_argument('reviews',nargs='+');p.add_argument('--local-batch');p.add_argument('--third');a=p.parse_args();run(a.root,a.dated,a.key,a.first,a.reviews,a.out,a.local_batch,a.third)
+    p=argparse.ArgumentParser(); p.add_argument('root');p.add_argument('dated');p.add_argument('key');p.add_argument('first');p.add_argument('out');p.add_argument('reviews',nargs='+');p.add_argument('--local-batch');p.add_argument('--third');p.add_argument('--dated-snapshot');a=p.parse_args();run(a.root,a.dated,a.key,a.first,a.reviews,a.out,a.local_batch,a.third,a.dated_snapshot)

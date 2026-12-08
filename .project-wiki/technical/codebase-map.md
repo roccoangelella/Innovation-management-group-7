@@ -103,3 +103,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml: benchmark-gated semantic API review, encrypted checkpoint and results, no public plaintext; tests in tests/test_step3_gemrouter_review.py.
 
 - `src/step3_review_transport.py`: one-time sealed plan delivery; tests in `tests/test_step3_review_transport.py`.
+
+- `results/step3/historical/`: aggregate relevance-corrected historical strict and extended scores, scenario comparisons and bootstrap diagnostics. Private full-precision result package contains replay/intake, scope robustness scripts and charts. Never commit individual labels or family-level PATSTAT records.

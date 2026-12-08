@@ -47,3 +47,5 @@
 | Automated remaining abstract assessment | src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml | Benchmark and validated output gates implemented; live execution pending |
 
 | Private plan transport | `src/step3_review_transport.py` | Bootstrap and authenticated envelope; live check pending |
+
+| Completed historical relevance-aware scope and robustness analysis | `src/step3_relevance_finalize.py`, `results/step3/historical/` | 1890/1890 mature labels verified, 19/20 strict/extended historical lineages; current entity/ownership and independent review remain gates |
