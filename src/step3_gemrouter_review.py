@@ -116,9 +116,9 @@ class Client:
     def request(self,records,model):
         for attempt in range(3):
             try: return self.one(records,model)
-            except BadResponse:
+            except BadResponse as exc:
                 if attempt<2: time.sleep(2**attempt)
-        raise BadResponse("invalid response after retries")
+                else: raise BadResponse(str(exc)) from None
 def merge_decision(primary,second):
     d=dict(primary)
     if second is not None and second["label"]!=primary["label"]:
@@ -143,6 +143,8 @@ def write_results(out,key,batches,state,m,model,secondary,complete):
                 stream=io.StringIO(newline=""); w=csv.DictWriter(stream,fieldnames=COLS); w.writeheader()
                 w.writerows(merge_decision(p[i],s.get(i)) for i in ids)
                 z.writestr(n+"_labels.csv",stream.getvalue()); done.append(n)
+            pending=[{"review_id":r["review_id"],"abstract_en":r["abstract_en"],"missing_stage":"primary" if r["review_id"] not in p else "secondary"} for n in BATCHES[1:] for r in batches[n] if r["review_id"] not in p or (flagged(p[r["review_id"]]) and r["review_id"] not in s)]
+            z.writestr("PRIVATE_pending_records.json",json.dumps(pending,ensure_ascii=False))
             z.writestr("REVIEW_PROVENANCE.json",json.dumps({"method":"GEMROUTER_AI_REVIEW","model":model,"secondary_model":secondary,"secondary_independence_verified":False,"benchmark":m,"completed_batches":done,"complete":complete,"reference":"Provisional AI reviewer consensus, not human truth","gate":GATE},indent=2))
             z.writestr("REVIEW_NOTES.md","AI-assisted semantic API review, not human gold-standard labels. Primary benchmark against 100 provisional consensus labels. Production labels generated only after passing the benchmark. Low-confidence and uncertain cases reassessed without seeing previous answers; disagreements marked UNCERTAIN. Cascade routing and independence of secondary model not established. Partial batches omitted. Detailed original judgments in encrypted checkpoint.\n")
         atomic(out/"results.zip.enc",encrypt(raw.getvalue(),key))
@@ -157,14 +159,20 @@ def run(args):
     validate_state(state,config,records,bench_ids)
     def save(): atomic(out/"checkpoint.enc",encrypt(canon(state),key))
     client=Client(os.environ.get("LLM_ENDPOINT",""),os.environ.get("GEMR_API_KEY",""),args.rpm,args.max_requests,args.max_seconds)
+    deferred={"primary":set(),"secondary":set()}
     def classify(rr,field,model):
         rr=[r for r in rr if r["review_id"] not in state[field]]
         def visit(chunk):
             try: data=client.request(chunk,model)
             except BadResponse:
-                if len(chunk)==1: raise Stop("single-record response failed validation") from None
+                if len(chunk)==1:
+                    i=chunk[0]["review_id"]
+                    if i in bench_ids: raise Stop("benchmark record failed validation") from None
+                    deferred[field].add(i)
+                    print("Deferred "+field+" response; continuing other records",flush=True)
+                    return
                 mid=len(chunk)//2; visit(chunk[:mid]); visit(chunk[mid:]); return
-            state[field].update(data); save()
+            state[field].update(data); deferred[field].difference_update(data); save()
         for start in range(0,len(rr),4):
             visit(rr[start:start+4])
             if len(state[field])%40==0: print(field+" validated: "+str(len(state[field])),flush=True)
@@ -175,9 +183,15 @@ def run(args):
         if not m["passed"]: raise Stop("benchmark gate failed; no production requests")
         for n in BATCHES[1:]:
             classify(b[n],"primary",args.model)
-            classify([r for r in b[n] if flagged(state["primary"][r["review_id"]])],"secondary",args.secondary_model)
-            print("Validated batch "+n,flush=True)
-        complete=True
+            classify([r for r in b[n] if r["review_id"] in state["primary"] and flagged(state["primary"][r["review_id"]])],"secondary",args.secondary_model)
+            ids=[r["review_id"] for r in b[n]]
+            if all(i in state["primary"] and (not flagged(state["primary"][i]) or i in state["secondary"]) for i in ids): print("Validated batch "+n,flush=True)
+            else: print("Partial batch "+n,flush=True)
+        # Retry isolated failures after processing the rest of the corpus.
+        classify([records[i] for i in sorted(deferred["primary"])],"primary",args.model)
+        classify([records[i] for i in records if i not in bench_ids and i in state["primary"] and flagged(state["primary"][i]) and i not in state["secondary"]],"secondary",args.secondary_model)
+        complete=all(i in state["primary"] and (i in bench_ids or not flagged(state["primary"][i]) or i in state["secondary"]) for i in records)
+        if not complete: raise Stop("unvalidated records remain after isolated retry")
     finally:
         save()
         write_results(out,key,b,state,m,args.model,args.secondary_model,complete)

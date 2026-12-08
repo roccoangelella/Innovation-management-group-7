@@ -23,7 +23,7 @@ class ReviewTests(unittest.TestCase):
   self.assertEqual(merge_decision(self.d,{**self.d,"label":"ADJACENT"})["label"],"UNCERTAIN")
   self.assertEqual(merge_decision(self.d,self.d)["label"],"CORE")
 class PipelineTests(unittest.TestCase):
- def run_fixture(self, directory, wrong=False, fail_after=None, resume=None):
+ def run_fixture(self, directory, wrong=False, fail_after=None, resume=None, bad_id=None):
   # Synthetic inputs only; no real API calls, no private reviewer data.
   batches={app.BENCH:[{"review_id":"R"+str(i),"abstract_en":"Robot balance control."} for i in range(100)]}
   batches.update({n:[{"review_id":n,"abstract_en":"Robot balance control."}] for n in app.BATCHES[1:]})
@@ -35,10 +35,11 @@ class PipelineTests(unittest.TestCase):
    def request(self,rr,model):
     if fail_after is not None and self.attempts>=fail_after: raise app.Stop("mock quota")
     self.attempts+=1; calls.extend(r["review_id"] for r in rr)
+    if any(r["review_id"]==bad_id for r in rr): raise app.BadResponse("quote or reason")
     return {r["review_id"]:{"review_id":r["review_id"],"label":"CORE" if wrong else ref.get(r["review_id"],"CORE"),"confidence":"HIGH","evidence_quote":"balance control","reason":"synthetic"} for r in rr}
   args=SimpleNamespace(source="unused",out=str(directory),model="mock",secondary_model="mock",rpm=20,max_requests=650,max_seconds=6600,resume=resume)
   with patch.dict(os.environ,{"STEP3_REVIEW_PLAN":"mock"}),patch.object(app,"load_plan",return_value=({"reference":ref},key)),patch.object(app,"materialize",return_value=batches),patch.object(app,"Client",MockClient),patch("builtins.print"):
-   if wrong or fail_after is not None:
+   if wrong or fail_after is not None or bad_id is not None:
     with self.assertRaises(app.Stop): app.run(args)
    else: app.run(args)
   return calls,key
@@ -60,4 +61,16 @@ class PipelineTests(unittest.TestCase):
    with zipfile.ZipFile(io.BytesIO(app.decrypt((Path(d)/"results.zip.enc").read_bytes(),key))) as z:
     meta=json.loads(z.read("REVIEW_PROVENANCE.json"))
     self.assertTrue(meta["complete"]); self.assertEqual(len(meta["completed_batches"]),17)
+ def test_persistent_bad_record_does_not_block_other_batches(self):
+  with tempfile.TemporaryDirectory() as d:
+   calls,key=self.run_fixture(d,bad_id="batch_02")
+   self.assertIn("batch_18",calls)
+   with zipfile.ZipFile(io.BytesIO(app.decrypt((Path(d)/"results.zip.enc").read_bytes(),key))) as z:
+    meta=json.loads(z.read("REVIEW_PROVENANCE.json"))
+    self.assertFalse(meta["complete"]); self.assertEqual(len(meta["completed_batches"]),16)
+    self.assertEqual([x["review_id"] for x in json.loads(z.read("PRIVATE_pending_records.json"))],["batch_02"])
+   later,_=self.run_fixture(d,resume=str(Path(d)/"checkpoint.enc"))
+   self.assertEqual(later,["batch_02"])
+   with zipfile.ZipFile(io.BytesIO(app.decrypt((Path(d)/"results.zip.enc").read_bytes(),key))) as z:
+    self.assertTrue(json.loads(z.read("REVIEW_PROVENANCE.json"))["complete"])
 if __name__=="__main__": unittest.main()
