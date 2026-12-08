@@ -125,7 +125,7 @@ documents:
     status: active
     tags: []
     related: [TECH-CODEBASE-MAP, TECH-TESTING]
-    source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_source_sensitivity.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt, src/step3_relevance_finalize.py, tests/test_step3_relevance_finalize.py, src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml, tests/test_step3_gemrouter_review.py, src/step3_review_transport.py, tests/test_step3_review_transport.py, results/step3/historical/README.md, results/step3/historical/core_historical_scores.csv, results/step3/historical/extended_historical_scores.csv, results/step3/historical/robustness_summary.csv]
+    source_paths: [41_extract_present_value.ipynb, src/step3_extract.py, src/step3_score.py, src/step3_supplement.py, src/step3_review_extract.py, src/step3_dated.py, src/step3_source_audit.py, src/step3_source_sensitivity.py, src/step3_final.py, tests/test_step3.py, tests/test_step3_final.py, requirements-step3.txt, src/step3_relevance_finalize.py, tests/test_step3_relevance_finalize.py, src/step3_gemrouter_review.py, .github/workflows/step3_gemrouter_review.yml, tests/test_step3_gemrouter_review.py, src/step3_review_transport.py, tests/test_step3_review_transport.py, results/step3/historical/README.md, results/step3/historical/core_historical_scores.csv, results/step3/historical/extended_historical_scores.csv, results/step3/historical/robustness_summary.csv, results/step3/corporate/README.md, results/step3/corporate/company_registry.csv, results/step3/corporate/watchlist.csv, results/step3/corporate/entity_sensitivity_summary.csv]
     confidence: confirmed
   - id: ALERT-20261204-001
     type: alert
@@ -135,4 +135,14 @@ documents:
     tags: []
     related: [TECH-STEP3, OPEN-QUESTIONS]
     source_paths: [src/step3_source_sensitivity.py]
+    confidence: confirmed
+
+  - id: ALERT-20261208-001
+    type: alert
+    title: Disputed Union Brother applicant attribution
+    path: alerts/ALERT-20261208-001.md
+    status: open
+    tags: [step3, identity]
+    related: [TECH-STEP3, OPEN-QUESTIONS]
+    source_paths: [results/step3/corporate/company_registry.csv, results/step3/corporate/entity_sensitivity_summary.csv]
     confidence: confirmed

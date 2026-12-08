@@ -49,3 +49,5 @@
 | Private plan transport | `src/step3_review_transport.py` | Bootstrap and authenticated envelope; live check pending |
 
 | Completed historical relevance-aware scope and robustness analysis | `src/step3_relevance_finalize.py`, `results/step3/historical/` | 1890/1890 mature labels verified, 19/20 strict/extended historical lineages; current entity/ownership and independent review remain gates |
+
+| Corporate identity screening and attribution sensitivity | `results/step3/corporate/` | Historical baselines reproduced; disputed Union Brother held out of proposed standalone roster; group scenario explicit; legal title and Step 4 alignment open |
