@@ -71,5 +71,9 @@ def main():
 if __name__=="__main__":
     try: main()
     except Exception as e:
+        from step3_gemrouter_review import Stop
+        if isinstance(e, Stop):
+            print("STOP: "+str(e),flush=True)
+            sys.exit(2)
         print("Transport stopped: "+type(e).__name__,flush=True)
         sys.exit(1)

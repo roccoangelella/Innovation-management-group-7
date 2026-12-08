@@ -67,7 +67,7 @@ jobs:
         run: python src/step3_review_transport.py bootstrap
   classify:
     needs: offline
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Step 3 launch encrypted Gemrouter review'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.event.head_commit.message == 'Step 3 launch encrypted Gemrouter review' || github.event.head_commit.message == 'Step 3 resume Gemrouter review 47508266926')))
     runs-on: ubuntu-latest
     timeout-minutes: 130
     steps:
@@ -82,11 +82,11 @@ jobs:
       - name: Offline tests
         run: PYTHONPATH=src python -m unittest discover -s tests -p test_step3_gemrouter_review.py -v
       - name: Restore encrypted checkpoint
-        if: github.event_name == 'workflow_dispatch' && inputs.resume_run_id != ''
+        if: (github.event_name == 'workflow_dispatch' && inputs.resume_run_id != '') || (github.event_name == 'push' && github.event.head_commit.message == 'Step 3 resume Gemrouter review 47508266926')
         uses: actions/download-artifact@v4
         with:
           name: step3-gemrouter-encrypted
-          run-id: ${{ inputs.resume_run_id }}
+          run-id: ${{ github.event_name == 'push' && '47508266926' || inputs.resume_run_id }}
           github-token: ${{ github.token }}
           path: outputs/step3_gemrouter_resume
       - name: Benchmark and classify, only if gate passes
@@ -97,7 +97,7 @@ jobs:
           MODEL: ${{ inputs.model || 'gemini-cascade' }}
           SECONDARY: ${{ inputs.secondary_model || 'gemini-cascade' }}
           MAX_REQUESTS: ${{ inputs.max_requests || '650' }}
-          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RESUME_RUN_ID: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Step 3 resume Gemrouter review 47508266926' && '47508266926' || inputs.resume_run_id }}
         shell: bash
         run: |
           set -euo pipefail
