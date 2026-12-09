@@ -57,3 +57,5 @@
 | External independent review and post-review corrections | `results/step3/audit/post_review/`, `src/step3_dated.py` | Computational PASS, historical CONDITIONAL PASS, current-company FAIL; citation wording corrected, extra sensitivity reproduced, no frozen scores or labels changed; private replay hardened |
 
 | Second independent review and historical freeze | `results/step3/audit/final_freeze/` | Computational PASS and historical PASS; current-company FAIL; frozen archive and manifests pinned; no historical blockers or numerical changes; new scoring domain checks and final builder packaging pending |
+
+| Final independent review confirmation | `results/step3/audit/final_freeze/final_review_confirmation.json` | Exact-rational review code rerun locally, 17,010 family fields and 507 ranking cells match; 28 findings, zero historical blockers; T01/T02 documentation only |

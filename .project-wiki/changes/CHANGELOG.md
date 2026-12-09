@@ -63,3 +63,5 @@
 2026-12-05 — Implemented gated relevance-aware historical scoring and review intake. Reproduced baseline on actual data; 190/1890 reviewed, no corrected rankings released.
 
 2026-12-09 — Second independent review passes frozen-input reproducibility and historical academic submission; historical Step 3 frozen, no score or label changes. Current-company/Magic Quadrant release remains blocked. [Runbook](../technical/step3.md).
+
+2026-12-09 — Final independent review confirms historical PASS; exact arithmetic locally reproduced, two low-severity clarifications T01/T02 documented, frozen analysis unchanged. Current-company integration still blocked.

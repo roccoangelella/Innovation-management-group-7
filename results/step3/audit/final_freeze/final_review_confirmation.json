@@ -1,0 +1,79 @@
+{
+  "review_date": "2026-12-09",
+  "reviewed_freeze_commit": "827f3ebcb2866f63c82bed0e05d023b03362c2d2",
+  "review_input": {
+    "file": "Step3_Final_Adversarial_Review_Package.zip",
+    "sha256": "2bd5bd6dadecc11abc60755c7436dd02d78336ce3cf9c9acf2233efe339ad2aa"
+  },
+  "review_result": {
+    "file": "Step3_Final_Independent_Review_Result.zip",
+    "sha256": "faeb788c754f0fa1125f4b0df1aecf530ed3a921aea47d182b1a32c5c7669a37",
+    "private": true,
+    "manifest_entries_locally_verified": 63
+  },
+  "verdicts": {
+    "frozen_input_computational_reproducibility": "PASS",
+    "historical_academic_submission_readiness": "PASS",
+    "current_company_ranking_and_magic_quadrant_integration": "FAIL"
+  },
+  "findings": {
+    "total": 28,
+    "resolved": 8,
+    "partially_resolved": 18,
+    "not_applicable": 1,
+    "unresolved": 1,
+    "historical_blockers": 0,
+    "current_company_blockers": 12
+  },
+  "review_reported_checks": {
+    "archive_occurrences": 22,
+    "sha_manifest_entries": 271,
+    "table_checks": 21,
+    "replayed_comparisons": 36,
+    "replayed_numeric_cells": 2115,
+    "replayed_bootstrap_cells": 156,
+    "reproduced_production_csvs": 23,
+    "exact_family_cells": 17010,
+    "exact_ranking_cells": 507,
+    "ranked_rows": 39,
+    "exact_ranking_max_abs_difference": 1.4210854715202004e-14
+  },
+  "local_recheck": {
+    "result_crc_pass": true,
+    "manifest_complete": true,
+    "reviewer_exact_rational_code_reexecuted": true,
+    "exact_family_cells": 17010,
+    "exact_ranking_cells": 507,
+    "rank_changes": 0,
+    "exact_ranking_max_abs_difference": 1.4210854715202004e-14,
+    "pi_target_only_code_reexecuted": true,
+    "verified_frozen_aggregate_sha256": "a90d4fcf377cb5a1a425a1d2efd7f1c12c82dfe57441aa00a5655bb536fd51b0",
+    "verified_private_wrapper_sha256": "a588414cc94ed8102a0e19f2cf5738835fd9656c4d8ae7c66912032b0a1c5b4a",
+    "hyundai_editable_registry_url_already_correct": true
+  },
+  "new_findings": {
+    "T01": {
+      "severity": "LOW",
+      "non_PI_only_citation_pairs": 18,
+      "affected_mature_families": 8,
+      "core_removed_pairs": 11,
+      "extended_removed_pairs": 14,
+      "core_rank_changes": 2,
+      "extended_rank_changes": 0,
+      "core_max_rrf_delta": 0.909091,
+      "extended_max_rrf_delta": 0.467914,
+      "leader_changes": 0,
+      "action": "Clarify all-member family-level citation target rule; retain frozen baseline."
+    },
+    "T02": {
+      "severity": "LOW",
+      "action": "Frozen registry contains duplicated suffix; public editable registry already corrected; retain immutable archive and document erratum.",
+      "canonical_url": "https://www.hyundai.com/worldwide/en/newsroom/detail/0000001225"
+    }
+  },
+  "frozen_scores_changed": false,
+  "frozen_labels_changed": false,
+  "final_deck_reviewed": false,
+  "current_title_verified": false,
+  "step4_common_roster_approved": false
+}

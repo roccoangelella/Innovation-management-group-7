@@ -4,6 +4,9 @@ Citation timing: count each other citing family once if ANY observed citation-be
 publication falls within the inclusive window from cited-family first publication to
 its horizon anniversary. This publication date proxies citation-event time; it is
 not necessarily the earliest publication of a pair. See post-review sensitivity.
+For PI-present DOCDB target families the citation paths include citations to any
+family member, including non-PI applications (family-level estimand). The final
+review's PI-target-only sensitivity is an alternative, not a baseline correction.
 """
 import argparse, hashlib, json, zipfile
 from pathlib import Path
