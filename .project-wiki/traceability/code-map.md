@@ -55,3 +55,5 @@
 | Final independently implemented numerical audit | `results/step3/audit/` | 87 checksum entries, 21 tables, 11,340 family cells, 307 company cells, 1,940 quotes; PASS historical-only; external sign-off not obtained |
 
 | External independent review and post-review corrections | `results/step3/audit/post_review/`, `src/step3_dated.py` | Computational PASS, historical CONDITIONAL PASS, current-company FAIL; citation wording corrected, extra sensitivity reproduced, no frozen scores or labels changed; private replay hardened |
+
+| Second independent review and historical freeze | `results/step3/audit/final_freeze/` | Computational PASS and historical PASS; current-company FAIL; frozen archive and manifests pinned; no historical blockers or numerical changes; new scoring domain checks and final builder packaging pending |

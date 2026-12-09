@@ -1,0 +1,80 @@
+{
+  "status": "FROZEN_HISTORICAL_ONLY",
+  "recorded_on": "2026-12-09",
+  "review_date": "2026-12-08",
+  "reviewed_repository_commit": "6df63719344f9a43f1759e7da8b4c29a8c9b0a7f",
+  "verdicts": {
+    "frozen_input_computational_reproducibility": "PASS",
+    "historical_academic_submission_readiness": "PASS",
+    "current_company_ranking_and_magic_quadrant_integration": "FAIL"
+  },
+  "verdict_source": {
+    "file": "Step3_Second_Adversarial_Review_Result.zip",
+    "sha256": "538e3553997074409b936b4ae50e32c2e2d44606ded666e12faf41e585d6ada0",
+    "entry": "FINAL_VERDICT.md",
+    "private": true
+  },
+  "frozen_aggregate": {
+    "file": "Step3_Historical_Final_Reviewed.zip",
+    "sha256": "a90d4fcf377cb5a1a425a1d2efd7f1c12c82dfe57441aa00a5655bb536fd51b0",
+    "manifest_entry": "SHA256SUMS.txt",
+    "manifest_sha256": "5dd5a4fcc9a24516cb5854f7128e343c77cde9ae88b61e76734a40d9bf316237",
+    "verified_manifest_entries": 25
+  },
+  "original_review_packet": {
+    "file": "step3_independent_review_packet.zip",
+    "sha256": "8bd97507193a96a43952e818110088f167813d416faf54b36f6ee62b286217e4",
+    "manifest_entry": "SHA256SUMS.txt",
+    "manifest_sha256": "d4e04822e98dd163d1437830944dff15ac425c7486491d10bc897786bc0fd2cf",
+    "verified_manifest_entries": 76,
+    "private": true
+  },
+  "private_reproducibility_package": {
+    "file": "Step3_Private_Full_Reviewed_Package.zip",
+    "sha256": "a588414cc94ed8102a0e19f2cf5738835fd9656c4d8ae7c66912032b0a1c5b4a",
+    "private": true
+  },
+  "review_input": {
+    "file": "Step3_Second_Adversarial_Review.zip",
+    "sha256": "871c597199672ae1a2488aab16ba5b23e6cb590d59e58c4dd9cca0fca029bec2",
+    "private": true
+  },
+  "mature_families": 1890,
+  "core_families": 1243,
+  "extended_families": 1580,
+  "core_ranked": 19,
+  "extended_ranked": 20,
+  "required_baseline_changes": 0,
+  "required_label_changes": 0,
+  "findings": {
+    "total": 26,
+    "resolved": 8,
+    "partially_resolved": 16,
+    "not_applicable": 1,
+    "unresolved": 1,
+    "historical_blockers": 0,
+    "current_company_blockers": 12
+  },
+  "review_reported_checks": {
+    "nested_manifest_entries": 167,
+    "table_manifests": 21,
+    "comparisons": 36,
+    "numerical_cells": 2115,
+    "max_absolute_difference": 5.68434e-14,
+    "bootstrap_cells": 156,
+    "regenerated_production_csvs": 23,
+    "ranked_rows": 39
+  },
+  "review_reported_stress": {
+    "core_single_family_deletions": 119,
+    "core_leader_changes": 42,
+    "extended_single_family_deletions": 131,
+    "extended_leader_changes": 11
+  },
+  "live_extraction_independently_authenticated": false,
+  "encrypted_checkpoint_independently_authenticated": false,
+  "human_relevance_ground_truth_established": false,
+  "current_title_verified": false,
+  "step4_common_roster_approved": false,
+  "final_deck_reviewed": false
+}

@@ -111,3 +111,5 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `results/step3/audit/`: aggregate independent-arithmetic audit and residual-risk reconciliation. Executable audit.py and exact private inputs are in the separate reviewer packet (not public Git).
 
 - `results/step3/audit/post_review/`: external verdict disposition, benchmark confusion and additional sensitivity aggregates. Private corrected intake/reconciliation scripts and immutable reviewer evidence are supplied separately.
+
+- `results/step3/audit/final_freeze/`: final historical release disposition, exact artifact/manifest hashes, EP-only erratum and downstream gates. Immutable full archives/reviewer report remain private.

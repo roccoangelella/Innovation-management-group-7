@@ -1,5 +1,8 @@
 # Post-independent-review release — 2026-12-08
 
+
+**Latest status (2026-12-09): FROZEN HISTORICAL ONLY.** Second independent review: computational PASS, historical academic submission PASS, current-company/Magic Quadrant FAIL. See [final freeze and erratum](../final_freeze/README.md). Earlier conditional historical verdict is superseded; no scores or labels changed.
+
 **Verdict preserved:** computational PASS; historical CONDITIONAL PASS; current-company/Magic Quadrant FAIL.
 
 **Release scope:** provisional AI-assisted historical applicant-lineage comparison, not a current valuation. The frozen score tables and semantic labels are unchanged.
