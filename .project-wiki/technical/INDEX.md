@@ -5,3 +5,5 @@
 [Step 1 landscape runbook](step1.md)
 
 [Step 3 present value runbook](step3.md)
+
+[Step 0 academic scripts](step0.md)

@@ -61,3 +61,7 @@ In TIP, open `41_extract_present_value.ipynb` from the cloned repository root, s
 **Dated review remediation:** `python src/step3_dated.py data/step3_local.zip data/step3_local_supplement.zip data/step3_local_review.zip outputs/step3_dated`. Current-company release remains blocked. For remaining source audit, run `python src/step3_source_audit.py` in the clone (no TIP queries) and return the private `data/step3_local_source_audit.zip`.
 
 **Source and bootstrap remediation:** after running dated analysis and obtaining all four private ZIPs, use `python src/step3_source_sensitivity.py data outputs/step3_dated outputs/step3_source_sensitivity --draws 1000`. Do not commit generated abstracts or sample key. Source hash verified, historical release only; independent relevance and entity verification pending.
+
+## Step 0 — academic two-file implementation
+
+See [Step 0 runbook](.project-wiki/technical/step0.md) for the minimal extraction and cleaning/filtering scripts, usage, and missing historical inputs. Legacy production implementations remain unchanged. No end-to-end equivalence claim.

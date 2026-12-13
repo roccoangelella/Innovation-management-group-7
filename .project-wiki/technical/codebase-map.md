@@ -113,3 +113,6 @@ See [runbook](step3.md); live extraction and scoring not verified.
 - `results/step3/audit/post_review/`: external verdict disposition, benchmark confusion and additional sensitivity aggregates. Private corrected intake/reconciliation scripts and immutable reviewer evidence are supplied separately.
 
 - `results/step3/audit/final_freeze/`: final historical release disposition, exact artifact/manifest hashes, EP-only erratum and downstream gates. Immutable full archives/reviewer report remain private.
+
+
+Academic Step 0 entry points: `src/step0_extract.py`, `src/step0_clean_filter.py`. See [runbook](step0.md) for scope and unresolved inputs.

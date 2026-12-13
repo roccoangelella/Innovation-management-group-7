@@ -1,5 +1,5 @@
 version: 1
-updated: '2026-12-04'
+updated: '2026-12-13'
 documents:
   - id: PROJECT
     type: project
@@ -145,4 +145,14 @@ documents:
     tags: [step3, identity]
     related: [TECH-STEP3, OPEN-QUESTIONS]
     source_paths: [results/step3/corporate/company_registry.csv, results/step3/corporate/entity_sensitivity_summary.csv]
+    confidence: confirmed
+
+  - id: TECH-STEP0
+    type: technical
+    title: Step 0 academic scripts
+    path: technical/step0.md
+    status: active
+    tags: []
+    related: [TECH-ARCHITECTURE, TECH-TESTING]
+    source_paths: [src/step0_extract.py, src/step0_clean_filter.py]
     confidence: confirmed

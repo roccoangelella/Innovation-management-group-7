@@ -59,3 +59,5 @@
 | Second independent review and historical freeze | `results/step3/audit/final_freeze/` | Computational PASS and historical PASS; current-company FAIL; frozen archive and manifests pinned; no historical blockers or numerical changes; new scoring domain checks and final builder packaging pending |
 
 | Final independent review confirmation | `results/step3/audit/final_freeze/final_review_confirmation.json` | Exact-rational review code rerun locally, 17,010 family fields and 507 ranking cells match; 28 findings, zero historical blockers; T01/T02 documentation only |
+
+| Step 0 academic consolidation | `src/step0_extract.py`; `src/step0_clean_filter.py` | Implemented interface; missing historical V3/enrichment SQL and validation artifacts; end-to-end replay unverified |
