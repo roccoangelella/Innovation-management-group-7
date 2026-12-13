@@ -25,8 +25,6 @@ MAX_BATCH_CHARS = 12000
 REQUESTS_PER_MINUTE = 20
 SEED = 20261030
 REVISION = "6d771ad7b5ecff5e93b8fc7b90d4c5ccc341954d"
-OLD_DTYPE = 'dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32'
-NEW_DTYPE = 'dtype = torch.float16 if self.device.type == "cuda" else torch.float32'
 
 SYSTEM_PROMPT = """You are a patent-abstract translator. Translate EVERY input abstract faithfully into English.
 Each input is an independent patent. Do not mix information between entries.
@@ -127,7 +125,12 @@ def prepare_checkpoint(checkpoint):
                       token=os.getenv("HF_TOKEN"))
     # T4 does not support native BF16 compute: preserve the historical FP16 patch.
     model_file = checkpoint / "source/src/pplx_decider/model.py"
-    model_file.write_text(model_file.read_text().replace(OLD_DTYPE, NEW_DTYPE))
+    model_file.write_text(
+        model_file.read_text().replace(
+            'dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32',
+            'dtype = torch.float16 if self.device.type == "cuda" else torch.float32',
+        )
+    )
     return checkpoint
 
 
