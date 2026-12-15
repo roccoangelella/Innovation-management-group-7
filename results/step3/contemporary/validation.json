@@ -1,0 +1,24 @@
+{
+  "repeat_identical_files": [
+    "present_scores.csv",
+    "shortlist_scores.csv",
+    "applicant_mapping.csv",
+    "scored_applicant_mapping.csv",
+    "release_scores.csv",
+    "quadrant_candidates.csv",
+    "manifest.json"
+  ],
+  "checks": {
+    "71 unique lineages": true,
+    "bounds valid": true,
+    "bound width": true,
+    "Union Brother absent": true,
+    "no duplicated family-firm links": true,
+    "all three emerging names scored": true,
+    "historical Aldebaran excluded from handoff": true,
+    "45 unique candidates and no invented future scores": true,
+    "Kepler and Youshijie alias reconciliation": true
+  },
+  "script_sha256": "a332d02385dea78dd96eb13e5d7c973c771b7b227c5721cd27d504412035b7d2",
+  "notes": "Local actual-data run, not independent review."
+}
