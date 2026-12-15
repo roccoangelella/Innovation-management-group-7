@@ -34,3 +34,6 @@ Use lineage_id, not ad hoc spelling, to join future scores. Candidate list has n
 - https://patents.google.com/patent/CN116605329A/zh
 - https://patents.google.com/patent/CN116619361B/zh
 - https://www.limxdynamics.com/zh/about and https://www.szrie.com/ExhibitorView-6802
+
+## Shared delivery — 15 December 2026
+The [Step3_Files Drive folder](https://drive.google.com/drive/folders/1Rc9Q917Q4WZAxNMgGndnbpJ76xVtc8nY) now contains the [revised PDF](https://drive.google.com/file/d/1NfXDr9ldxZyo2WL4flzSHo_j6n-t2CQu/view), [complete contemporary release ZIP](https://drive.google.com/file/d/1rbcjDiNfD11csLr5DEgWz635_zgazKO3/view), single active scoring script and [individual outputs](https://drive.google.com/drive/folders/14XXloQYSHqAB5Q8w2aaON5KT9Baw10Up), including the full corporate mapping (academic-team use), historical Union exclusion sensitivities, validation and missing-evidence sensitivity. The existing Drive guide, source traceability, experiment register and inventory are updated; historical content and the byte-identical frozen reviewed ZIP are preserved. Public Git includes the compact crosswalk, `missing_evidence_sensitivity.csv` and `validation.json`. Restricted raw PATSTAT archives and the missing private relevance ledger are not shared in the release. No claim of new scientific closure or final quadrant approval.
