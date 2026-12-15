@@ -65,3 +65,6 @@ In TIP, open `41_extract_present_value.ipynb` from the cloned repository root, s
 ## Step 0 — academic two-file implementation
 
 See [Step 0 runbook](.project-wiki/technical/step0.md) for the minimal extraction and cleaning/filtering scripts, usage, and missing historical inputs. Legacy production implementations remain unchanged. No end-to-end equivalence claim.
+
+### Step 3 — feedback remediation (15 December 2026)
+The [contemporary release](results/step3/contemporary/README.md) contains 71 scored applicant lineages, 45 handoff candidates, and the scored-applicant crosswalk. Run [step3_present_value.py](src/step3_present_value.py) with the three private TIP archives; [step3_regenerate.py](src/step3_regenerate.py) regenerates them. The 2010–2020 reviewed historical scores are retained; revised core/extended exclusion sensitivities remove Union Brother. Contemporary scores use 2010–2025 model-positive PI families published by 2025-12-31, with low-evidence bounds. Step 4 must join the candidate table on lineage_id. Current title, exact relevance-scope replay and final quadrant still unverified.
