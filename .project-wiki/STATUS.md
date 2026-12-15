@@ -126,3 +126,5 @@ Encrypted transport bootstrap prepared; no new repository secret needed if exist
 
 
 **2026-12-13 — Step 0 academic consolidation:** Added `src/step0_extract.py` and `src/step0_clean_filter.py` as functional submission scripts. Original source and outputs preserved. Exact V3/enrichment SQL and historical validation inputs remain missing; no live execution or equivalence claim. See [Step 0 runbook](technical/step0.md).
+
+**2026-12-15 — Step 3 feedback remediation executed:** regenerated and verified three PATSTAT archives; 71 contemporary applicant-lineage scores (49 low-evidence), 45 Step 4 handoff candidates, 97-name public scored crosswalk and full generated mapping. Union Brother excluded, historical fixed-roster sensitivities preserved. Two actual-data reruns, seven byte-identical outputs, nine invariant checks, two synthetic tests. All revisions on main; see [Step 3 release](../results/step3/contemporary/README.md). OQ-001 remains open; OQ-004 partially addressed, future-score join, current legal title and common roster remain unresolved. Original mature relevance ledger not recovered, historical freeze maintained.
