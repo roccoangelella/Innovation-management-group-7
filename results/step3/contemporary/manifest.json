@@ -1,0 +1,16 @@
+{
+  "cutoff": "2025-12-31",
+  "source_families": 7102,
+  "pi_families": 5767,
+  "observed_families": 4475,
+  "firms_scored": 71,
+  "shortlist_firms": 46,
+  "low_evidence": 49,
+  "scope": "model-positive PI families, not reviewed CORE/extended",
+  "source_sha256": "de06e29a8c9053a80183ee3ed2e739d6e552892c528f8b93cb348adc70fc6132",
+  "input_hashes": {
+    "step3_local.zip": "acfdccdf790a404ebe0196e3d6fd1300b4fab6a5ca8e3cceea0ae8c4c3bcf4b1",
+    "step3_local_supplement.zip": "0f78e1d8edcd14d2e3c1d0054018fd694a07d0e9c0fecdb2b1970e513d82ec17",
+    "step3_local_review.zip": "2fb88b5e25131c32261432ab5b73c4ac611cad7fcd5fe2500b504ffeef2d2d50"
+  }
+}
