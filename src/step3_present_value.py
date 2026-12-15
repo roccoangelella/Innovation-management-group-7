@@ -40,7 +40,29 @@ ALIASES.update({
  'BEIJING ZHUJI POWER TECHNOLOGY':'ZHUJI POWER (LIMX DYNAMICS)',
  'BEIJING XIAOMI ROBOT TECHNOLOGY':'XIAOMI',
 })
-SUFFIX = r' (?:CO LTD|CO|LTD|INC|CORP|CORPORATION|COMPANY|LLC|GMBH|SPA|SA|SL|BV|NV)
+SUFFIX = r' (?:CO LTD|CO|LTD|INC|CORP|CORPORATION|COMPANY|LLC|GMBH|SPA|SA|SL|BV|NV)$'
+def short_name(n):
+    while re.search(SUFFIX,n):
+        n=re.sub(SUFFIX,'',n)
+    return n
+SHORT_ALIASES = {short_name(k):v for k,v in ALIASES.items()}
+def canonical(n):
+    return ALIASES.get(n, SHORT_ALIASES.get(short_name(n),n))
+def quarantined(n):
+    return short_name(n) == 'UNION BROTHER MACHINERY'
+
+def provisional(t):
+    x=t[M].rank(pct=True,method='average')*100
+    t=t.copy()
+    t['metrics_observed']=x.notna().sum(axis=1)
+    t['present_lower']=x.fillna(0).mean(axis=1)
+    t['present_upper']=x.fillna(100).mean(axis=1)
+    t['present_score']=(t.present_lower+t.present_upper)/2
+    t['evidence_level']=np.where(t.metrics_observed.eq(4),'FOUR_INDICATORS','LOW_EVIDENCE')
+    t['lineage_id']=['lineage-'+hashlib.sha256(n.encode()).hexdigest()[:20] for n in t.index]
+    t['current_title_verified']=False
+    return t.sort_values('present_score',ascending=False)
+
 K='docdb_family_id'; P=['citing_family','cited_family']; M=['influence','volume','success','globalization']
 def check(ok,msg):
     if not ok: raise ValueError(msg)
