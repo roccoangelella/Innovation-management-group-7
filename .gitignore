@@ -26,3 +26,6 @@ outputs/translation/
 
 # Private Step 3 review plan; contains encryption key and benchmark references
 STEP3_REVIEW_PLAN.txt
+
+# Private regenerated Step 3 extraction bundles
+/data/step3_recovery_*/
