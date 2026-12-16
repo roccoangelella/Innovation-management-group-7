@@ -140,6 +140,59 @@ def percentile_scores(t):
     return t.sort_values(['present_rank', 'lineage_id'])
 
 
+def compute_volume(links, f):
+    """Unique firm families and share of all sector families."""
+    return links.groupby('firm')[K].nunique() / len(f)
+
+
+def compute_influence(f, owners, citations, ipc, cutoff, expected_pairs):
+    date = lambda x: pd.to_datetime(x, format='%Y-%m-%d', errors='coerce')
+    # Influence: one full year of exposure, same IPC subclass and priority cohort.
+    q = f[f.pub.le(cutoff - pd.DateOffset(years=1))].copy()
+    c = citations.copy()
+    c['date'] = date(c.citing_date)
+    check(c.date.notna().all(), 'Missing citation dates')
+    pairs = set(map(tuple, c[['citing_family', 'cited_family']].drop_duplicates().to_numpy()))
+    check(pairs == expected_pairs, 'Citation pair mismatch')
+    c = c.join(q[['pub']], on='cited_family', how='inner')
+    c = c[c.date.ge(c.pub) & c.date.le(c.pub + pd.DateOffset(years=1))]
+    q['citations'] = q.index.to_series().map(c.groupby('cited_family').citing_family.nunique()).fillna(0)
+    cls = ipc.copy()
+    cls['class'] = cls.ipc_class_symbol.str.replace(' ', '', regex=False).str[:4]
+    cls = cls.loc[cls['class'].str.fullmatch(r'[A-H][0-9]{2}[A-Z]', na=False), [K, 'class']].drop_duplicates()
+    cc = cls.merge(q[['year', 'citations']], left_on=K, right_index=True)
+    cc['w'] = 1 / cc.groupby(K)['class'].transform('size')
+    cc['wx'] = cc.w * cc.citations
+    gg = cc.groupby(['year', 'class'])
+    mu = gg.wx.sum() / gg.w.sum()
+    cc = cc.join(mu.rename('mu'), on=['year', 'class']).join(gg[K].nunique().rename('n'), on=['year', 'class'])
+    cc['mu'] = cc.mu.where(cc.n.ge(10), cc.year.map(q.groupby('year').citations.mean()))
+    cc['ratio'] = cc.citations.div(cc.mu.where(cc.mu.gt(0))).where(cc.mu.ne(0), 0)
+    q['influence'] = cc.groupby(K).ratio.mean()
+    gi = owners.merge(q[['influence']], left_on=K, right_index=True).groupby('firm').influence
+    return gi.count(), gi.mean().where(gi.count().ge(5) & gi.count().div(gi.size()).ge(.8))
+
+
+def compute_success(f, owners, nat, cutoff):
+    # Success: only applications with five years of filing exposure; no recent pending filings as failures.
+    g = nat[nat.filing.le(cutoff - pd.DateOffset(years=5)) & nat[K].isin(f.index)].copy()
+    g['outcome'] = np.where(g.grant_date.notna(), g.grant_date.le(cutoff).astype(float), np.where(g.granted.eq('N'), 0., np.nan))
+    gs = owners.merge(g[[K, 'outcome']], on=K).groupby('firm')
+    known = gs.outcome.count()
+    sn = owners.merge(g.loc[g.outcome.notna(), [K]].drop_duplicates(), on=K).groupby('firm')[K].nunique()
+    return sn, gs.outcome.mean().where(sn.ge(5) & known.div(gs.size()).ge(.8))
+
+
+def compute_globalization(f, owners, nat, cutoff):
+    # Globalization: same three-year window from first publication for every family.
+    geo = f[f.pub.le(cutoff - pd.DateOffset(years=3))].copy()
+    ng = nat.join(geo[['pub']], on=K, how='inner')
+    ng = ng[ng.filing.le(ng.pub + pd.DateOffset(years=3)) & ng.published.le(ng.pub + pd.DateOffset(years=3))]
+    geo['globalization'] = ng.groupby(K).office.nunique()
+    gl = owners.merge(geo[['globalization']], left_on=K, right_index=True).groupby('firm').globalization
+    return gl.count(), gl.mean().where(gl.count().ge(5) & gl.count().div(gl.size()).ge(.8))
+
+
 def run(original, supplement, review, output):
     m, o, h = read_archive(original, 'extraction_manifest.json')
     sm, s, _ = read_archive(supplement, 'supplement_manifest.json')
@@ -170,50 +223,19 @@ def run(original, supplement, review, output):
     owners = x.loc[x.included & x.appln_id.isin(a.loc[a.published.le(cutoff), 'appln_id']), [K, 'firm']].drop_duplicates()
     links = owners.merge(f, left_on=K, right_index=True)
     t = links.groupby('firm')[K].nunique().rename('n_families').to_frame()
-    t['volume'] = t.n_families / len(f)
+    t['volume'] = compute_volume(links, f)
     for start, end in [(2010, 2020), (2021, 2022), (2023, 2025)]:
         t[f'families_{start}_{end}'] = links[links.year.between(start, end)].groupby('firm')[K].nunique().reindex(t.index, fill_value=0)
-    # Influence: one full year of exposure, same IPC subclass and priority cohort.
-    q = f[f.pub.le(cutoff - pd.DateOffset(years=1))].copy()
-    c = pd.concat([r['citation_publication_path'], r['citation_application_path']], ignore_index=True)
-    c['date'] = date(c.citing_date)
-    check(c.date.notna().all(), 'Missing citation dates')
-    pairs = set(map(tuple, c[['citing_family', 'cited_family']].drop_duplicates().to_numpy()))
-    check(pairs == set(map(tuple, r['family_citation_pairs'].to_numpy())) == set(map(tuple, o['forward_citations'].to_numpy())), 'Citation pair mismatch')
-    c = c.join(q[['pub']], on='cited_family', how='inner')
-    c = c[c.date.ge(c.pub) & c.date.le(c.pub + pd.DateOffset(years=1))]
-    q['citations'] = q.index.to_series().map(c.groupby('cited_family').citing_family.nunique()).fillna(0)
-    cls = s['ipc'].copy()
-    cls['class'] = cls.ipc_class_symbol.str.replace(' ', '', regex=False).str[:4]
-    cls = cls.loc[cls['class'].str.fullmatch(r'[A-H][0-9]{2}[A-Z]', na=False), [K, 'class']].drop_duplicates()
-    cc = cls.merge(q[['year', 'citations']], left_on=K, right_index=True)
-    cc['w'] = 1 / cc.groupby(K)['class'].transform('size')
-    cc['wx'] = cc.w * cc.citations
-    gg = cc.groupby(['year', 'class'])
-    mu = gg.wx.sum() / gg.w.sum()
-    cc = cc.join(mu.rename('mu'), on=['year', 'class']).join(gg[K].nunique().rename('n'), on=['year', 'class'])
-    cc['mu'] = cc.mu.where(cc.n.ge(10), cc.year.map(q.groupby('year').citations.mean()))
-    cc['ratio'] = cc.citations.div(cc.mu.where(cc.mu.gt(0))).where(cc.mu.ne(0), 0)
-    q['influence'] = cc.groupby(K).ratio.mean()
-    gi = owners.merge(q[['influence']], left_on=K, right_index=True).groupby('firm').influence
-    t['influence_n'] = gi.count().reindex(t.index, fill_value=0)
-    t['influence'] = gi.mean().where(gi.count().ge(5) & gi.count().div(gi.size()).ge(.8))
-    # Success: only applications with five years of filing exposure; no recent pending filings as failures.
-    g = nat[nat.filing.le(cutoff - pd.DateOffset(years=5)) & nat[K].isin(f.index)].copy()
-    g['outcome'] = np.where(g.grant_date.notna(), g.grant_date.le(cutoff).astype(float), np.where(g.granted.eq('N'), 0., np.nan))
-    gs = owners.merge(g[[K, 'outcome']], on=K).groupby('firm')
-    known = gs.outcome.count()
-    sn = owners.merge(g.loc[g.outcome.notna(), [K]].drop_duplicates(), on=K).groupby('firm')[K].nunique()
-    t['success_n'] = sn.reindex(t.index, fill_value=0)
-    t['success'] = gs.outcome.mean().where(sn.ge(5) & known.div(gs.size()).ge(.8))
-    # Globalization: same three-year window from first publication for every family.
-    geo = f[f.pub.le(cutoff - pd.DateOffset(years=3))].copy()
-    ng = nat.join(geo[['pub']], on=K, how='inner')
-    ng = ng[ng.filing.le(ng.pub + pd.DateOffset(years=3)) & ng.published.le(ng.pub + pd.DateOffset(years=3))]
-    geo['globalization'] = ng.groupby(K).office.nunique()
-    gl = owners.merge(geo[['globalization']], left_on=K, right_index=True).groupby('firm').globalization
-    t['globalization_n'] = gl.count().reindex(t.index, fill_value=0)
-    t['globalization'] = gl.mean().where(gl.count().ge(5) & gl.count().div(gl.size()).ge(.8))
+    citations = pd.concat([r['citation_publication_path'], r['citation_application_path']], ignore_index=True)
+    expected_pairs = set(map(tuple, r['family_citation_pairs'].to_numpy()))
+    check(expected_pairs == set(map(tuple, o['forward_citations'].to_numpy())), 'Citation pair mismatch')
+    for metric, (counts, values) in [
+        ('influence', compute_influence(f, owners, citations, s['ipc'], cutoff, expected_pairs)),
+        ('success', compute_success(f, owners, nat, cutoff)),
+        ('globalization', compute_globalization(f, owners, nat, cutoff)),
+    ]:
+        t[metric + '_n'] = counts.reindex(t.index, fill_value=0)
+        t[metric] = values
     t['identity_status'] = x[x.included].groupby('firm').identity_evidence.agg(lambda v: 'LEGAL_FORM_ONLY' if set(v) == {'LEGAL_FORM_ONLY'} else 'OBSERVED_OR_CURATED')
     # Predeclared watchlist brands with at least one observed family remain visible.
     watch = ['UNITREE ROBOTICS', 'FIGURE AI', 'RAINBOW ROBOTICS', 'AGILITY ROBOTICS', 'APPTRONIK', 'FOURIER INTELLIGENCE', 'ZHUJI POWER (LIMX DYNAMICS)']
