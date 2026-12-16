@@ -26,6 +26,37 @@ class PresentValueTests(unittest.TestCase):
         self.assertEqual(x.firm.iloc[5], 'FOURIER INTELLIGENCE')
         self.assertNotEqual(x.firm.iloc[6], 'FOURIER INTELLIGENCE')
 
+    def test_sony_stem_consistency_and_bilingual_renxing_shanghai(self):
+        data = pd.DataFrame({
+            'psn_name': [
+                'SONY CORPORATION', 'SONY GROUP CORP', 'SONY GROUP CORPORATION',
+                'RENXING ROBOT (SHANGHAI) CO., LTD.', 'HUMANOID ROBOT (SHANGHAI) CO., LTD.',
+                'BEIJING RENXING ROBOT INNOVATION CENTER CO., LTD.',
+            ],
+            'han_name': [
+                'SONY GROUP CORP', 'SONY GROUP CORP', 'SONY GROUP CORPORATION',
+                'RENXING ROBOT (SHANGHAI) CO., LTD.', 'HUMANOID ROBOT (SHANGHAI) CO., LTD.',
+                'BEIJING RENXING ROBOT INNOVATION CENTER CO., LTD.',
+            ],
+            'psn_sector': ['COMPANY', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN'],
+            'person_ctry_code': ['JP', '', '', '', 'CN', ''],
+            'docdb_family_id': [10, 11, 12, 94568590, 94568590, 20],
+        })
+        x = map_applicants(data)
+        self.assertEqual(list(x.firm[:3]), ['SONY CORPORATION'] * 3)
+        self.assertEqual(list(x.firm[3:5]), ['RENXING ROBOT SHANGHAI', 'RENXING ROBOT SHANGHAI'])
+        self.assertEqual(x.firm.iloc[5], 'BEIJING RENXING ROBOT INNOVATION CENTER')
+
+    def test_hash_free_sort_order(self):
+        t = pd.DataFrame({
+            'influence': [np.nan, np.nan, np.nan],
+            'volume': [0.01, 0.05, 0.05],
+            'success': [np.nan, np.nan, np.nan],
+            'globalization': [np.nan, np.nan, np.nan],
+        }, index=['ZETA', 'BETA', 'ALPHA'])
+        x = percentile_scores(t)
+        self.assertEqual(list(x.index), ['ALPHA', 'BETA', 'ZETA'])
+
     def test_missing_indicator_bounds(self):
         t = pd.DataFrame({'influence': [1., np.nan], 'volume': [1., 2.],
                           'success': [1., np.nan], 'globalization': [1., np.nan]}, index=['A', 'B'])

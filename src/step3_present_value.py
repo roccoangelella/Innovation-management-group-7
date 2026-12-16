@@ -1,6 +1,22 @@
 """Step 3: observed applicant-lineage patent scores, not current legal ownership.
 Usage: python src/step3_present_value.py original.zip supplement.zip review.zip output_dir
 The frozen reviewed historical CORE/extended tables are separate benchmarks.
+
+Entity resolution & group-level boundary policy (frozen for Step 4 join):
+- Unit of analysis: operating-entity / brand lineage, NOT conglomerate parent roll-ups.
+- Merged: (1) normalized legal-form variants via stemmed PSN/HAN matching;
+  (2) documented same-entity legal renames or official bilingual/pinyin equivalents
+      (e.g., Sony Corporation / Sony Group; Kepler Exploration -> Kepler Robot;
+      Humanoid Robot (Shanghai) -> Renxing Robot Shanghai, verified in family 94568590);
+  (3) dedicated single-brand humanoid operating arms in GROUPS;
+  (4) documented family-specific transfers (FOURIER_TRANSFER_FAMILIES).
+- Kept separate: distinct operating subsidiaries/affiliates without blanket title transfer
+  (Google / X Development / Schaft; Hyundai Motor / Hyundai Rotem / Boston Dynamics;
+  Sony Corporation / Sony Interactive Entertainment; SoftBank Group / Aldebaran), and
+  distinct regional "Renxing" (pinyin for "humanoid") entities.
+- Research institutes and public-private innovation centers that are legally incorporated
+  or PATSTAT-tagged COMPANY are retained in the sector roster and explicitly flagged via
+  entity_type = INSTITUTE_OR_CENTER for downstream M&A vs. partnership filtering.
 """
 import argparse
 import hashlib
@@ -35,11 +51,19 @@ GROUPS = {
     'AGILITY ROBOTICS': [],
     'APPTRONIK': [],
     'CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY COMPANY': ['CHENGDU VONXAN AUTOMATION TECHNOLOGY', 'CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY'],
+    # Corporate legal rename (April 2021): Sony Corporation -> Sony Group Corporation (same entity; SIE kept separate).
+    'SONY CORPORATION': ['SONY GROUP'],
+    # Verified bilingual/pinyin pair of the same entity in DOCDB family 94568590 (CN vs PCT filing);
+    # other regional "Renxing" ("humanoid") entities are distinct legal entities and remain separate.
+    'RENXING ROBOT SHANGHAI': ['HUMANOID ROBOT SHANGHAI'],
 }
 # Both observed Fourier Power families have documented transfers to Shanghai Fourier
 # (CN116605329A and CN116619361B); map only these two families.
 FOURIER_TRANSFER_FAMILIES = {87674064, 87620627}
 QUARANTINE = 'UNION BROTHER MACHINERY'
+INSTITUTE_PATTERN = r'\b(?:INSTITUTE|INNOVATION CENTER)\b'
+# Verified operating company of the National & Local Co-built Humanoid Robotics Innovation Center (Shanghai).
+INSTITUTE_FIRMS = {'RENXING ROBOT SHANGHAI'}
 
 
 def norm(value):
@@ -83,6 +107,7 @@ def map_applicants(applicants):
     x = applicants.copy()
     x['psn'] = x.psn_name.map(norm)
     x['han'] = x.han_name.map(norm)
+    x['han_stem'] = x.han.map(stem)
     x['name'] = x.psn.where(x.psn.ne(''), x.han)
     x['stem'] = x.name.map(stem)
     x['country'] = x.person_ctry_code.fillna('').str.strip()
@@ -91,11 +116,11 @@ def map_applicants(applicants):
     unknown = sector.eq('UNKNOWN')
     explicit = x.stem.map(ALIASES)
     legal = x.name.str.contains(SUFFIX, regex=True)
-    # UNKNOWN companies: curated alias, exact known PSN/HAN, or legal form.
+    # UNKNOWN companies: curated alias, exact known PSN/HAN stem, or legal form.
     known = set(x.loc[company, 'stem']) - {''}
-    han = x.loc[company & x.han.ne(''), ['han', 'stem']].drop_duplicates()
-    unique_han = han.groupby('han').stem.agg(lambda v: v.iloc[0] if v.nunique() == 1 else None).dropna()
-    recovered = x.han.map(unique_han)
+    han = x.loc[company & x.han_stem.ne(''), ['han_stem', 'stem']].drop_duplicates()
+    unique_han = han.groupby('han_stem').stem.agg(lambda v: v.iloc[0] if v.nunique() == 1 else None).dropna()
+    recovered = x.han_stem.map(unique_han)
     x['included'] = (company | (unknown & (explicit.notna() | x.stem.isin(known) | recovered.notna() | legal))) & x.name.ne('')
     x['identity_evidence'] = np.select([company, explicit.notna(), recovered.notna() | x.stem.isin(known), legal], ['PATSTAT_COMPANY', 'CURATED_ALIAS', 'EXACT_PSN_HAN', 'LEGAL_FORM_ONLY'], default='NOT_COMPANY')
     x['group_stem'] = x.stem.where(~(unknown & ~x.stem.isin(known) & recovered.notna() & explicit.isna()), recovered)
@@ -137,7 +162,9 @@ def percentile_scores(t):
     t['lineage_id'] = ['lineage-' + hashlib.sha256(n.encode()).hexdigest()[:20] for n in t.index]
     t['release_status'] = 'PROVISIONAL_MODEL_POSITIVE_CORPUS'
     t['current_title_verified'] = False
-    return t.sort_values(['present_rank', 'lineage_id'])
+    # Deterministic, hash-free sort: rank ascending, then volume descending, then firm name.
+    t['_firm'] = t.index
+    return t.sort_values(['present_rank', 'volume', '_firm'], ascending=[True, False, True], na_position='last').drop(columns='_firm')
 
 
 def compute_volume(links, f):
@@ -237,13 +264,17 @@ def run(original, supplement, review, output):
         t[metric + '_n'] = counts.reindex(t.index, fill_value=0)
         t[metric] = values
     t['identity_status'] = x[x.included].groupby('firm').identity_evidence.agg(lambda v: 'LEGAL_FORM_ONLY' if set(v) == {'LEGAL_FORM_ONLY'} else 'OBSERVED_OR_CURATED')
+    t['entity_type'] = np.where(
+        t.index.str.contains(INSTITUTE_PATTERN, regex=True) | t.index.isin(INSTITUTE_FIRMS),
+        'INSTITUTE_OR_CENTER', 'CORPORATE',
+    )
     # Predeclared watchlist brands with at least one observed family remain visible.
     watch = ['UNITREE ROBOTICS', 'FIGURE AI', 'RAINBOW ROBOTICS', 'AGILITY ROBOTICS', 'APPTRONIK', 'FOURIER INTELLIGENCE', 'ZHUJI POWER (LIMX DYNAMICS)']
     t = percentile_scores(t[t.n_families.ge(5) | t.index.isin(watch)])
     t['sparse_portfolio'] = t.n_families.lt(5)
-    # Use one common reference roster (>=5 families); shortlist by volume or recent volume.
-    recent = t.sort_values(['families_2023_2025', 'lineage_id'], ascending=[False, True]).head(20).index
-    total = t.sort_values(['n_families', 'lineage_id'], ascending=[False, True]).head(20).index
+    # Inclusive top-20 shortlist tie rule: never break cut-off ties with a hash.
+    recent = t.nlargest(20, 'families_2023_2025', keep='all').index
+    total = t.nlargest(20, 'n_families', keep='all').index
     # Include mature historical candidates and the emerging watchlist, not just volume leaders.
     t['shortlist'] = t.index.isin(total.union(recent)) | t.index.isin(watch) | t.families_2010_2020.ge(5)
     t['current_screen_status'] = np.where(t.index == 'ALDEBARAN', 'HISTORICAL_ONLY', 'CANDIDATE_NOT_TITLE_VERIFIED')
@@ -257,15 +288,34 @@ def run(original, supplement, review, output):
     mapping.to_csv(out / 'applicant_mapping.csv', index=False)
     mapping[mapping.firm.isin(t.index) | mapping.roster_excluded].to_csv(out / 'scored_applicant_mapping.csv', index=False)
     # Compact derived score table and candidate roster for shared delivery.
-    release_cols = ['n_families', 'families_2010_2020', 'families_2021_2022', 'families_2023_2025', *METRICS, 'influence_n', 'success_n', 'globalization_n', 'metrics_observed', 'present_score', 'present_lower', 'present_upper', 'present_rank', 'evidence_level', 'identity_status', 'sparse_portfolio', 'shortlist', 'current_screen_status']
+    release_cols = ['n_families', 'families_2010_2020', 'families_2021_2022', 'families_2023_2025', *METRICS, 'influence_n', 'success_n', 'globalization_n', 'metrics_observed', 'present_score', 'present_lower', 'present_upper', 'present_rank', 'evidence_level', 'identity_status', 'entity_type', 'sparse_portfolio', 'shortlist', 'current_screen_status']
     t[['lineage_id', *release_cols]].to_csv(out / 'release_scores.csv', float_format='%.8f')
-    handoff = t[t.shortlist & t.current_screen_status.ne('HISTORICAL_ONLY')][['lineage_id', 'n_families', 'present_score', 'present_lower', 'present_upper', 'present_rank', 'evidence_level', 'metrics_observed']].copy()
+    handoff = t[t.shortlist & t.current_screen_status.ne('HISTORICAL_ONLY')][['lineage_id', 'n_families', 'present_score', 'present_lower', 'present_upper', 'present_rank', 'evidence_level', 'metrics_observed', 'identity_status', 'entity_type']].copy()
     handoff['future_score'] = np.nan
     handoff['quadrant_ready'] = False
     handoff.to_csv(out / 'quadrant_candidates.csv', float_format='%.8f')
     x[cols].drop_duplicates().to_csv(out / 'PRIVATE_all_applicant_mapping.csv', index=False)
     owners.to_csv(out / 'PRIVATE_family_firm_links.csv', index=False)
-    stats = {'cutoff': str(cutoff.date()), 'source_families': len(o['sector_families']), 'pi_families': a[K].nunique(), 'observed_families': len(f), 'firms_scored': len(t), 'shortlist_firms': int(t.shortlist.sum()), 'low_evidence': int(t.metrics_observed.lt(4).sum()), 'scope': 'model-positive PI families, not reviewed CORE/extended', 'source_sha256': SOURCE_HASH, 'input_hashes': {Path(v).name: hashlib.sha256(Path(v).read_bytes()).hexdigest() for v in [original, supplement, review]}}
+    stats = {
+        'cutoff': str(cutoff.date()),
+        'source_families': len(o['sector_families']),
+        'pi_families': a[K].nunique(),
+        'observed_families': len(f),
+        'firms_scored': len(t),
+        'rankable_firms': int(t.present_rank.notna().sum()),
+        'four_indicator_firms': int(t.metrics_observed.eq(4).sum()),
+        'provisional_firms': int(t.metrics_observed.eq(3).sum()),
+        'insufficient_evidence_firms': int(t.metrics_observed.lt(3).sum()),
+        'shortlist_firms': int(t.shortlist.sum()),
+        'handoff_candidates': len(handoff),
+        'low_evidence': int(t.metrics_observed.lt(4).sum()),
+        'legal_form_only_firms': int(t.identity_status.eq('LEGAL_FORM_ONLY').sum()),
+        'institute_or_center_firms': int(t.entity_type.eq('INSTITUTE_OR_CENTER').sum()),
+        'naming_policy_frozen': True,
+        'scope': 'model-positive PI families, not reviewed CORE/extended',
+        'source_sha256': SOURCE_HASH,
+        'input_hashes': {Path(v).name: hashlib.sha256(Path(v).read_bytes()).hexdigest() for v in [original, supplement, review]},
+    }
     (out / 'manifest.json').write_text(json.dumps(stats, indent=2))
     print(json.dumps(stats, indent=2))
     return t
