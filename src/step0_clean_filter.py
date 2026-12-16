@@ -93,23 +93,28 @@ def translate_abstracts(patents, normalize_abstract=False):
     records = records.fillna("").rename(columns={"abstract_language": "source_language"})
     records["source_language"] = records.source_language.str.strip().str.lower().replace("", "unknown")
     translations = {}
+    last_request = None
     for batch in batches(records.to_dict("records")):
-        started = time.monotonic()
+        if last_request is not None:
+            time.sleep(max(0, 60 / REQUESTS_PER_MINUTE - (time.monotonic() - last_request)))
+        last_request = time.monotonic()
         payload = {"model": TRANSLATION_MODEL, "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": json.dumps({"patents": batch}, ensure_ascii=False)},
         ]}
-        request = Request(os.environ["LLM_ENDPOINT"], data=json.dumps(payload).encode(),
+        request = Request(os.environ["LLM_ENDPOINT"],
+                          data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                           headers={"Authorization": "Bearer " + os.environ["GEMR_API_KEY"],
                                    "Content-Type": "application/json", "Accept": "application/json"})
         with urlopen(request, timeout=180) as response:
-            content = json.load(response)["choices"][0]["message"]["content"]
+            content = json.load(response)["choices"][0]["message"]["content"].strip()
+        if content.startswith("```"):
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.I)
         for item in json.loads(content)["translations"]:
-            translations[str(item["docdb_family_id"])] = item["abstract_en"]
-        time.sleep(max(0, 60 / REQUESTS_PER_MINUTE - (time.monotonic() - started)))
+            translations[str(item["docdb_family_id"]).strip()] = item["abstract_en"]
     # Index by family, never by response order. Missing translations raise naturally.
     patents.loc[~english, "abstract_en"] = [
-        translations[key] for key in patents.loc[~english, "docdb_family_id"]
+        translations[str(key).strip()] for key in patents.loc[~english, "docdb_family_id"]
     ]
     if normalize_abstract:
         patents["abstract"] = patents["abstract_en"]
@@ -118,30 +123,33 @@ def translate_abstracts(patents, normalize_abstract=False):
 
 # 3. Native Decider inference: only the English abstract enters the model.
 def prepare_checkpoint(checkpoint):
-    from huggingface_hub import snapshot_download
-
     checkpoint = Path(checkpoint).resolve()
-    snapshot_download(repo_id=MODEL_ID, revision=REVISION, local_dir=checkpoint,
-                      token=os.getenv("HF_TOKEN"))
-    # T4 does not support native BF16 compute: preserve the historical FP16 patch.
     model_file = checkpoint / "source/src/pplx_decider/model.py"
+    if not model_file.is_file():
+        from huggingface_hub import snapshot_download
+        snapshot_download(repo_id=MODEL_ID, revision=REVISION, local_dir=checkpoint,
+                          token=os.getenv("HF_TOKEN"))
+    # T4 does not support native BF16 compute: preserve the historical FP16 patch.
     model_file.write_text(
-        model_file.read_text().replace(
+        model_file.read_text(encoding="utf-8").replace(
             'dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32',
             'dtype = torch.float16 if self.device.type == "cuda" else torch.float32',
-        )
+        ),
+        encoding="utf-8",
     )
     return checkpoint
 
 
 def score_worker(patents, checkpoint):
+    if patents.empty:
+        return pd.DataFrame(columns=["docdb_family_id", "probability_relevant", "model_decision"])
     sys.path.insert(0, str(Path(checkpoint).resolve() / "source/src"))
     from pplx_decider import Decider
 
     model = Decider.from_pretrained(Path(checkpoint), device="cuda", fast=False)
     probabilities = []
     for abstract in patents.abstract_en:
-        request = {"state": abstract.strip(), "questions": {"relevant": QUESTION}}
+        request = {"state": str(abstract).strip(), "questions": {"relevant": QUESTION}}
         probabilities.append(float(model.decide(request)["answers"]["relevant"]["noul"]))
     result = patents[["docdb_family_id"]].copy()
     result["probability_relevant"] = probabilities
@@ -159,19 +167,21 @@ def classify_patents(patents, checkpoint, output):
     output = Path(output)
     work = output.parent / (output.stem + "_workers")
     work.mkdir(parents=True, exist_ok=True)
+    visible = [d.strip() for d in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if d.strip()]
+    devices = visible[:2] if len(visible) >= 2 else ["0", "1"]
     bucket = patents.docdb_family_id.map(gpu_bucket)
     workers = []
-    for gpu in range(2):
+    for gpu, device in enumerate(devices):
         source = work / f"input_{gpu}.csv"
         target = work / f"predictions_{gpu}.csv"
         patents.loc[bucket.eq(gpu), ["docdb_family_id", "abstract_en"]].to_csv(source, index=False)
         command = [sys.executable, __file__, "--stage", "worker", "--input", str(source),
                    "--output", str(target), "--checkpoint", str(checkpoint)]
-        workers.append(subprocess.Popen(command, env={**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu)}))
+        workers.append(subprocess.Popen(command, env={**os.environ, "CUDA_VISIBLE_DEVICES": device}))
     for worker in workers:
         if worker.wait():
             raise subprocess.CalledProcessError(worker.returncode, worker.args)
-    scores = pd.concat([read_csv(work / f"predictions_{gpu}.csv") for gpu in range(2)])
+    scores = pd.concat([read_csv(work / f"predictions_{gpu}.csv") for gpu in range(2)], ignore_index=True)
     return patents[["docdb_family_id"]].merge(scores, on="docdb_family_id", how="left")
 
 
@@ -246,8 +256,8 @@ def clean_patents(df):
 def evaluate_model(predictions, labels):
     from sklearn.metrics import classification_report, confusion_matrix
 
-    annotated = predictions.merge(labels[["docdb_family_id", "label", "needs_review"]],
-                                  on="docdb_family_id")
+    annotated = predictions[["docdb_family_id", "probability_relevant"]].merge(
+        labels[["docdb_family_id", "label", "needs_review"]], on="docdb_family_id")
     annotated = annotated.loc[annotated.needs_review.astype(int).eq(0)]
     actual = annotated.label.astype(int)
     predicted = annotated.probability_relevant.astype(float).ge(THRESHOLD).astype(int)
@@ -311,6 +321,9 @@ def main():
     parser.add_argument("--original-english", action="store_true")
     args = parser.parse_args()
 
+    if args.stage in ("retain", "merge", "evaluate") and not args.other:
+        parser.error(f"--other is required for --stage {args.stage}")
+
     patents = read_csv(args.input)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -329,7 +342,7 @@ def main():
     elif args.stage == "sample":
         if args.original_english:
             patents = preprocess(patents)
-            patents = patents.loc[patents.abstract_language.str.strip().str.lower().eq("en")]
+            patents = patents.loc[patents.abstract_language.fillna("").str.strip().str.lower().eq("en")]
         result = random_families(patents, args.n)
     elif args.stage == "validate":
         result = query_validation(patents)

@@ -1,8 +1,8 @@
 """Step 0 — patent data extraction. Run in EPO TIP from the repository root.
 
-The original 64-CPC SQL is preserved verbatim. V3 and teammate enrichment
-SQL were not available in the repository; supply the original SQL files,
-not reconstructed substitutes. All outputs are DOCDB-family datasets.
+Preserves verbatim the original 64-CPC SQL and the teammate PATSTAT enrichment
+SQL. The V3 novel SQL is optional via --novel-sql. All outputs are DOCDB-family
+datasets.
 """
 import argparse
 import csv
@@ -115,10 +115,116 @@ ORDER BY f.docdb_family_id
 """
 
 
+ENRICHMENT_QUERY = """
+WITH target_families AS (
+    SELECT DISTINCT docdb_family_id
+    FROM tls201_appln
+    WHERE docdb_family_id IN (FAMILY_IDS)
+),
+appln_data AS (
+    SELECT
+        a.docdb_family_id,
+        COUNT(DISTINCT a.appln_id) AS n_applications,
+        STRING_AGG(DISTINCT CAST(a.appln_id AS STRING), '; ') AS appln_ids,
+        STRING_AGG(DISTINCT a.appln_auth, '; ') AS appln_auths,
+        STRING_AGG(DISTINCT a.ipr_type, '; ') AS patstat_ipr_types,
+        MIN(a.earliest_filing_date) AS earliest_filing_date,
+        MIN(a.earliest_filing_year) AS earliest_filing_year,
+        MIN(a.earliest_publn_date) AS earliest_publn_date,
+        MIN(a.earliest_publn_year) AS earliest_publn_year,
+        MAX(CASE WHEN a.granted = 'Y' THEN 1 ELSE 0 END) AS any_granted
+    FROM tls201_appln AS a
+    JOIN target_families AS tf ON a.docdb_family_id = tf.docdb_family_id
+    GROUP BY a.docdb_family_id
+),
+cpc_data AS (
+    SELECT
+        a.docdb_family_id,
+        STRING_AGG(DISTINCT c.cpc_class_symbol, '; ') AS patstat_cpc_codes
+    FROM tls201_appln AS a
+    JOIN target_families AS tf ON a.docdb_family_id = tf.docdb_family_id
+    JOIN tls224_appln_cpc AS c ON a.appln_id = c.appln_id
+    GROUP BY a.docdb_family_id
+),
+person_data AS (
+    SELECT
+        a.docdb_family_id,
+        STRING_AGG(DISTINCT CASE WHEN pa.applt_seq_nr > 0 THEN p.person_name END, '; ') AS applicants_raw_name,
+        STRING_AGG(DISTINCT CASE WHEN pa.applt_seq_nr > 0 THEN p.psn_name END, '; ') AS applicants_psn_name,
+        STRING_AGG(DISTINCT CASE WHEN pa.applt_seq_nr > 0 THEN p.han_name END, '; ') AS applicants_han_name,
+        STRING_AGG(DISTINCT CASE WHEN pa.applt_seq_nr > 0 THEN p.psn_sector END, '; ') AS applicant_sectors,
+        STRING_AGG(DISTINCT CASE WHEN pa.applt_seq_nr > 0 THEN p.person_ctry_code END, '; ') AS applicant_countries,
+        STRING_AGG(DISTINCT CASE WHEN pa.invt_seq_nr > 0 THEN p.person_ctry_code END, '; ') AS inventor_countries
+    FROM tls201_appln AS a
+    JOIN target_families AS tf ON a.docdb_family_id = tf.docdb_family_id
+    JOIN tls207_pers_appln AS pa ON a.appln_id = pa.appln_id
+    JOIN tls206_person AS p ON pa.person_id = p.person_id
+    GROUP BY a.docdb_family_id
+),
+backward_cit_data AS (
+    SELECT
+        a.docdb_family_id,
+        COUNT(DISTINCT COALESCE(NULLIF(cit.cited_appln_id, 0), pub_cited.appln_id)) AS n_backward_citations,
+        STRING_AGG(DISTINCT CAST(COALESCE(NULLIF(cit.cited_appln_id, 0), pub_cited.appln_id) AS STRING), '; ') AS backward_cited_appln_ids
+    FROM tls201_appln AS a
+    JOIN target_families AS tf ON a.docdb_family_id = tf.docdb_family_id
+    JOIN tls211_pat_publn AS pub_citing ON a.appln_id = pub_citing.appln_id
+    JOIN tls212_citation  AS cit        ON pub_citing.pat_publn_id = cit.pat_publn_id
+    LEFT JOIN tls211_pat_publn AS pub_cited ON cit.cited_pat_publn_id = pub_cited.pat_publn_id
+    WHERE cit.pat_citn_seq_nr > 0
+      AND (cit.cited_appln_id > 0 OR cit.cited_pat_publn_id > 0)
+    GROUP BY a.docdb_family_id
+),
+forward_cit_data AS (
+    SELECT
+        a_cited.docdb_family_id,
+        COUNT(DISTINCT pub_citing.appln_id) AS n_forward_citations,
+        STRING_AGG(DISTINCT CAST(pub_citing.appln_id AS STRING), '; ') AS forward_citing_appln_ids
+    FROM tls201_appln AS a_cited
+    JOIN target_families  AS tf         ON a_cited.docdb_family_id = tf.docdb_family_id
+    JOIN tls211_pat_publn AS pub_cited  ON a_cited.appln_id = pub_cited.appln_id
+    JOIN tls212_citation  AS cit        ON pub_cited.pat_publn_id = cit.cited_pat_publn_id
+    JOIN tls211_pat_publn AS pub_citing ON cit.pat_publn_id = pub_citing.pat_publn_id
+    WHERE cit.pat_citn_seq_nr > 0
+    GROUP BY a_cited.docdb_family_id
+)
+SELECT
+    tf.docdb_family_id,
+    ap.n_applications,
+    ap.appln_ids,
+    ap.appln_auths,
+    ap.patstat_ipr_types,
+    ap.earliest_filing_date,
+    ap.earliest_filing_year,
+    ap.earliest_publn_date,
+    ap.earliest_publn_year,
+    ap.any_granted,
+    cp.patstat_cpc_codes,
+    pe.applicants_raw_name,
+    pe.applicants_psn_name,
+    pe.applicants_han_name,
+    pe.applicant_sectors,
+    pe.applicant_countries,
+    pe.inventor_countries,
+    bc.n_backward_citations,
+    bc.backward_cited_appln_ids,
+    fc.n_forward_citations,
+    fc.forward_citing_appln_ids
+FROM target_families AS tf
+LEFT JOIN appln_data AS ap USING (docdb_family_id)
+LEFT JOIN cpc_data AS cp USING (docdb_family_id)
+LEFT JOIN person_data AS pe USING (docdb_family_id)
+LEFT JOIN backward_cit_data AS bc USING (docdb_family_id)
+LEFT JOIN forward_cit_data AS fc USING (docdb_family_id)
+"""
+
+
 # Extraction uses the same TIP iterator and SQL dialect as the original run.
 def export_query(client, query, output, member):
     rows = iter(client.sql_query_iterator(query, use_legacy_sql=False))
-    first = next(rows)
+    first = next(rows, None)
+    if first is None:
+        raise ValueError("Query returned no rows")
     columns = list(first.keys())
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -135,31 +241,35 @@ def collect(client, original_output, novel_sql=None, novel_output=None):
     """Export the original CPC set and optionally the original V3 query."""
     export_query(client, CPC_QUERY, original_output, "humanoid_patents.csv")
     if novel_sql:
-        export_query(client, Path(novel_sql).read_text(), novel_output,
+        export_query(client, Path(novel_sql).read_text(encoding="utf-8"), novel_output,
                      "new_humanoid_patents.csv")
         # Novel candidates are defined relative to the original CPC family set.
-        original = pd.read_csv(original_output, usecols=["docdb_family_id"])
-        novel = pd.read_csv(novel_output)
+        original = pd.read_csv(original_output, usecols=["docdb_family_id"],
+                               dtype=str, keep_default_na=False)
+        novel = pd.read_csv(novel_output, dtype=str, keep_default_na=False)
         novel = novel.loc[~novel.docdb_family_id.isin(original.docdb_family_id)]
         novel.to_csv(novel_output, index=False,
                      compression={"method": "zip", "archive_name": "new_humanoid_patents.csv"})
         print("Original / novel:", len(original), len(novel))
 
 
-def enrich(client, retained_path, enrichment_sql, output):
-    """Run the historical enrichment query for the retained family IDs.
-
-    Supply a SQL template containing the literal token FAMILY_IDS
-    wherever the original query takes a comma-separated family-ID list.
-    Its output must contain one row per family and the historical fields.
-    """
+def enrich(client, retained_path, enrichment_sql=None, output="humanoid_patents_enriched.csv"):
+    """Run the PATSTAT enrichment query for the retained DOCDB family IDs."""
     retained = pd.read_csv(retained_path)
-    ids = ", ".join(retained.docdb_family_id.astype(str))
-    query = Path(enrichment_sql).read_text().replace("FAMILY_IDS", ids)
-    attributes = pd.DataFrame(dict(row) for row in
-                              client.sql_query_iterator(query, use_legacy_sql=False))
-    # Preserve missing enrichment so the subsequent cleaning stage accounts for it.
-    enriched = retained.merge(attributes, on="docdb_family_id", how="left")
+    family_ids = retained["docdb_family_id"].dropna().astype(int).unique()
+    ids = ", ".join(str(fid) for fid in family_ids)
+    template = Path(enrichment_sql).read_text(encoding="utf-8") if enrichment_sql else ENRICHMENT_QUERY
+    query = template.replace("FAMILY_IDS", ids)
+    rows = [dict(row) for row in client.sql_query_iterator(query, use_legacy_sql=False)]
+    attributes = pd.DataFrame(rows)
+    if attributes.empty:
+        enriched = retained
+    else:
+        attributes["docdb_family_id"] = attributes["docdb_family_id"].astype(retained["docdb_family_id"].dtype)
+        # Preserve missing enrichment so the subsequent cleaning stage accounts for it.
+        enriched = retained.merge(attributes, on="docdb_family_id", how="left")
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
     enriched.to_csv(output, index=False)
 
 
