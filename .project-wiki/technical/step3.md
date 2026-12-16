@@ -189,3 +189,8 @@ Recovered 3 private extraction ZIPs, all 21 tables passed hashes/row counts; ori
 
 
 2026-12-15 — Shared delivery synchronized: current PDF, complete contemporary bundle, active scoring script, compact and full corporate mapping, present scores, candidate roster, manifest, validation, missing-evidence sensitivity and two historical fixed-roster exclusion tables in Drive Step3_Files/Outputs. Existing guide, traceability, experiment register and inventory updated, preserving historical content. Frozen historical aggregate ZIP recovered and SHA verified; no private relevance ledger inside. GitHub public diagnostics match local release blobs; full mapping shared within academic team only. See [release README](../../results/step3/contemporary/README.md). No change to numerical results or scientific release gates.
+
+
+## 2026-12-16 — Indicator unit-test remediation
+
+The active single-file scorer now exposes `compute_volume`, `compute_influence`, `compute_success` and `compute_globalization` (commit 7044089bb93661d87462ecc67166be95916a929b). Existing formulas, maturity windows and missing-evidence policy are retained by extraction. Four synthetic indicator tests supplement the two prior mapping and percentile tests. Workflow `.github/workflows/step3_indicator_tests.yml` runs the six tests on relevant pushes and packages tested code. Run 49800310617 initiated; full private PATSTAT replay and Drive synchronization must be verified separately. Existing numerical releases remain unchanged pending replay.
