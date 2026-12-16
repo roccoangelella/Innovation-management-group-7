@@ -131,9 +131,9 @@ def percentile_scores(t):
     t['metrics_observed'] = ranks.notna().sum(axis=1)
     t['present_lower'] = ranks.fillna(0).mean(axis=1)
     t['present_upper'] = ranks.fillna(100).mean(axis=1)
-    t['present_score'] = (t.present_lower + t.present_upper) / 2
-    t['evidence_level'] = np.where(t.metrics_observed.eq(4), 'FOUR_INDICATORS', 'LOW_EVIDENCE')
-    t['present_rank'] = t.present_score.rank(method='min', ascending=False).astype(int)
+    t['present_score'] = ((t.present_lower + t.present_upper) / 2).where(t.metrics_observed.ge(3))
+    t['evidence_level'] = np.select([t.metrics_observed.eq(4), t.metrics_observed.eq(3)], ['FOUR_INDICATORS', 'PROVISIONAL'], default='INSUFFICIENT_EVIDENCE')
+    t['present_rank'] = t.present_score.rank(method='min', ascending=False).astype('Int64')
     t['lineage_id'] = ['lineage-' + hashlib.sha256(n.encode()).hexdigest()[:20] for n in t.index]
     t['release_status'] = 'PROVISIONAL_MODEL_POSITIVE_CORPUS'
     t['current_title_verified'] = False
@@ -259,13 +259,13 @@ def run(original, supplement, review, output):
     # Compact derived score table and candidate roster for shared delivery.
     release_cols = ['n_families', 'families_2010_2020', 'families_2021_2022', 'families_2023_2025', *METRICS, 'influence_n', 'success_n', 'globalization_n', 'metrics_observed', 'present_score', 'present_lower', 'present_upper', 'present_rank', 'evidence_level', 'identity_status', 'sparse_portfolio', 'shortlist', 'current_screen_status']
     t[['lineage_id', *release_cols]].to_csv(out / 'release_scores.csv', float_format='%.8f')
-    handoff = t[t.shortlist & t.current_screen_status.ne('HISTORICAL_ONLY')][['lineage_id', 'n_families', 'present_score', 'present_lower', 'present_upper', 'evidence_level', 'metrics_observed']].copy()
+    handoff = t[t.shortlist & t.current_screen_status.ne('HISTORICAL_ONLY')][['lineage_id', 'n_families', 'present_score', 'present_lower', 'present_upper', 'present_rank', 'evidence_level', 'metrics_observed']].copy()
     handoff['future_score'] = np.nan
     handoff['quadrant_ready'] = False
     handoff.to_csv(out / 'quadrant_candidates.csv', float_format='%.8f')
     x[cols].drop_duplicates().to_csv(out / 'PRIVATE_all_applicant_mapping.csv', index=False)
     owners.to_csv(out / 'PRIVATE_family_firm_links.csv', index=False)
-    stats = {'cutoff': str(cutoff.date()), 'source_families': len(o['sector_families']), 'pi_families': a[K].nunique(), 'observed_families': len(f), 'firms_scored': len(t), 'shortlist_firms': int(t.shortlist.sum()), 'low_evidence': int(t.evidence_level.eq('LOW_EVIDENCE').sum()), 'scope': 'model-positive PI families, not reviewed CORE/extended', 'source_sha256': SOURCE_HASH, 'input_hashes': {Path(v).name: hashlib.sha256(Path(v).read_bytes()).hexdigest() for v in [original, supplement, review]}}
+    stats = {'cutoff': str(cutoff.date()), 'source_families': len(o['sector_families']), 'pi_families': a[K].nunique(), 'observed_families': len(f), 'firms_scored': len(t), 'shortlist_firms': int(t.shortlist.sum()), 'low_evidence': int(t.metrics_observed.lt(4).sum()), 'scope': 'model-positive PI families, not reviewed CORE/extended', 'source_sha256': SOURCE_HASH, 'input_hashes': {Path(v).name: hashlib.sha256(Path(v).read_bytes()).hexdigest() for v in [original, supplement, review]}}
     (out / 'manifest.json').write_text(json.dumps(stats, indent=2))
     print(json.dumps(stats, indent=2))
     return t
