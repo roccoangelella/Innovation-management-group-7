@@ -34,8 +34,10 @@ class PresentValueTests(unittest.TestCase):
         self.assertEqual(x.loc['B', 'metrics_observed'], 1)
         self.assertAlmostEqual(x.loc['B', 'present_lower'], 25)
         self.assertAlmostEqual(x.loc['B', 'present_upper'], 100)
-        self.assertAlmostEqual(x.loc['B', 'present_score'], 62.5)
-        self.assertEqual(x.loc['B', 'evidence_level'], 'LOW_EVIDENCE')
+        self.assertTrue(pd.isna(x.loc['B', 'present_score']))
+        self.assertTrue(pd.isna(x.loc['B', 'present_rank']))
+        self.assertEqual(x.loc['A', 'present_rank'], 1)
+        self.assertEqual(x.loc['B', 'evidence_level'], 'INSUFFICIENT_EVIDENCE')
 
 
     def setUp(self):
