@@ -62,7 +62,7 @@ class PresentValueTests(unittest.TestCase):
         self.assertEqual(n['A'], 5)
         self.assertAlmostEqual(v['A'], 2)
         self.assertAlmostEqual(v['B'], 0)
-        self.assertTrue(pd.isna(v['C']))
+        self.assertNotIn('C', v.index)
 
     def test_success(self):
         nat = pd.DataFrame({self.k: [1, 2, 3, 4, 5, 1, 11],
@@ -84,7 +84,7 @@ class PresentValueTests(unittest.TestCase):
         self.assertEqual(n['A'], 5)
         self.assertAlmostEqual(v['A'], 2)
         self.assertTrue(pd.isna(v['B']))
-        self.assertTrue(pd.isna(v['C']))
+        self.assertNotIn('C', v.index)
 
 
 if __name__ == '__main__':
