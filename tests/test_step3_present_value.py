@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from step3_present_value import map_applicants, percentile_scores
+from step3_present_value import (map_applicants, percentile_scores, compute_volume,
+                                 compute_influence, compute_success, compute_globalization)
 
 
 class PresentValueTests(unittest.TestCase):
@@ -35,6 +36,55 @@ class PresentValueTests(unittest.TestCase):
         self.assertAlmostEqual(x.loc['B', 'present_upper'], 100)
         self.assertAlmostEqual(x.loc['B', 'present_score'], 62.5)
         self.assertEqual(x.loc['B', 'evidence_level'], 'LOW_EVIDENCE')
+
+
+    def setUp(self):
+        self.k = 'docdb_family_id'
+        self.cutoff = pd.Timestamp('2025-12-31')
+        self.f = pd.DataFrame({'pub': pd.to_datetime(['2020-01-01'] * 10 + ['2025-01-01']),
+                               'year': [2020] * 10 + [2025]},
+                              index=pd.Index(range(1, 12), name=self.k))
+        self.owners = pd.DataFrame({self.k: range(1, 12), 'firm': ['A'] * 5 + ['B'] * 5 + ['C']})
+
+    def test_volume(self):
+        links = pd.concat([self.owners, self.owners.iloc[[0]], pd.DataFrame({self.k: [1], 'firm': ['B']})])
+        v = compute_volume(links, self.f)
+        self.assertAlmostEqual(v['A'], 5 / 11)
+        self.assertAlmostEqual(v['B'], 6 / 11)
+
+    def test_influence(self):
+        rows = [(100 + i, i, '2021-01-01') for i in range(1, 6)]
+        rows += [(101, 1, '2020-06-01'), (999, 1, '2021-01-02')]
+        c = pd.DataFrame(rows, columns=['citing_family', 'cited_family', 'citing_date'])
+        ipc = pd.DataFrame({self.k: range(1, 12), 'ipc_class_symbol': ['B25J'] * 11})
+        pairs = set(map(tuple, c[['citing_family', 'cited_family']].to_numpy()))
+        n, v = compute_influence(self.f, self.owners, c, ipc, self.cutoff, pairs)
+        self.assertEqual(n['A'], 5)
+        self.assertAlmostEqual(v['A'], 2)
+        self.assertAlmostEqual(v['B'], 0)
+        self.assertTrue(pd.isna(v['C']))
+
+    def test_success(self):
+        nat = pd.DataFrame({self.k: [1, 2, 3, 4, 5, 1, 11],
+                            'filing': pd.to_datetime(['2020-12-31'] * 6 + ['2025-01-01']),
+                            'grant_date': pd.to_datetime(['2023-01-01'] * 3 + [None] * 4),
+                            'granted': ['Y'] * 3 + ['N', 'N', 'Y', 'N']})
+        n, v = compute_success(self.f, self.owners, nat, self.cutoff)
+        self.assertEqual(n['A'], 5)
+        self.assertAlmostEqual(v['A'], .6)
+        self.assertNotIn('C', v.index)
+
+    def test_globalization(self):
+        rows = [(i, office, '2023-01-01') for i in range(1, 6) for office in ['EP', 'US']]
+        rows += [(1, 'EP', '2022-01-01'), (1, 'CN', '2023-01-02')]
+        nat = pd.DataFrame(rows, columns=[self.k, 'office', 'published'])
+        nat['published'] = pd.to_datetime(nat.published)
+        nat['filing'] = nat.published
+        n, v = compute_globalization(self.f, self.owners, nat, self.cutoff)
+        self.assertEqual(n['A'], 5)
+        self.assertAlmostEqual(v['A'], 2)
+        self.assertTrue(pd.isna(v['B']))
+        self.assertTrue(pd.isna(v['C']))
 
 
 if __name__ == '__main__':
