@@ -54,17 +54,15 @@ This is a stress test, **not** an unbiased estimate of production precision, rec
 
 ## Step 3 — present value
 
-In TIP, open `41_extract_present_value.ipynb` from the cloned repository root, set PATSTAT edition and last complete year, and Run All. Download `data/step3_local.zip` privately. See [Step 3 runbook](.project-wiki/technical/step3.md) for CLI and offline prototype. Original and supplementary PROD exports have been verified. Reproduce the working mature-portfolio ranking with `python src/step3_final.py data/step3_local.zip data/step3_local_supplement.zip outputs/step3_final` after installing `requirements-step3.txt`. Keep input ZIPs and generated family-level data private. Shared company identifiers and current ownership are not yet verified.
+1. **Extract (EPO TIP / BigQuery Standard SQL):** run [src/step3_extract.sql](src/step3_extract.sql) and export the result as a private local CSV (`step3_patstat_families.csv`, one row per DOCDB family for all 7,102 families in `data/final/humanoid_patents_final.csv`). Keep raw family-level PATSTAT exports local/private in line with EPO TIP terms.
+2. **Score and report:** install `requirements-step3.txt` and run:
 
-**Independent review (2026-12-01): FAIL for definitive company ranking.** Run `python src/step3_review_extract.py` in TIP to obtain `data/step3_local_review.zip`; see [review remediation](.project-wiki/technical/step3.md). Earlier scores are historical exploratory evidence, not release-ready.
+```bash
+python src/step3_present_value.py step3_patstat_families.csv --cutoff 2025-12-31 --start-year 2010 --output results/step3
+```
 
-**Dated review remediation:** `python src/step3_dated.py data/step3_local.zip data/step3_local_supplement.zip data/step3_local_review.zip outputs/step3_dated`. Current-company release remains blocked. For remaining source audit, run `python src/step3_source_audit.py` in the clone (no TIP queries) and return the private `data/step3_local_source_audit.zip`.
-
-**Source and bootstrap remediation:** after running dated analysis and obtaining all four private ZIPs, use `python src/step3_source_sensitivity.py data outputs/step3_dated outputs/step3_source_sensitivity --draws 1000`. Do not commit generated abstracts or sample key. Source hash verified, historical release only; independent relevance and entity verification pending.
+Outputs in `results/step3/`: [present_scores.csv](results/step3/present_scores.csv) (71 applicant lineages, 25 rankable, 47 active quadrant candidates, keyed on `lineage_id`) and [Step3_Present_Value_Report.pdf](results/step3/Step3_Present_Value_Report.pdf) (4-page landscape summary report). See [Step 3 runbook](.project-wiki/technical/step3.md).
 
 ## Step 0 — academic two-file implementation
 
 See [Step 0 runbook](.project-wiki/technical/step0.md) for the minimal extraction and cleaning/filtering scripts, usage, and missing historical inputs. Legacy production implementations remain unchanged. No end-to-end equivalence claim.
-
-### Step 3 — feedback remediation (15 December 2026)
-The [contemporary release](results/step3/contemporary/README.md) contains 71 scored applicant lineages, 45 handoff candidates, and the scored-applicant crosswalk. Run [step3_present_value.py](src/step3_present_value.py) with the three private TIP archives; [step3_regenerate.py](src/step3_regenerate.py) regenerates them. The 2010–2020 reviewed historical scores are retained; revised core/extended exclusion sensitivities remove Union Brother. Contemporary scores use 2010–2025 model-positive PI families published by 2025-12-31, with low-evidence bounds. Step 4 must join the candidate table on lineage_id. Current title, exact relevance-scope replay and final quadrant still unverified.
