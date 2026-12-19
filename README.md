@@ -18,8 +18,8 @@ The original raw extract contains 1,286 families without abstracts. The novel qu
 1. **Collect:** [TIP/PATSTAT SQL queries](src/sql_queries.py).
 2. **Translate:** [English-abstract translation](src/translate_abstracts.py) using a locally configured private endpoint (credentials must not be committed).
 3. **Screen:** [Perplexity Decider Flash on two Kaggle T4 GPUs](kaggle/PRODUCTION.md), implemented in [production_run.py](kaggle/production_run.py).
-4. **Clean PATSTAT enrichment:** [Teammate cleaning script](src/02_clean.py) (requires `humanoid_patents_enriched.csv`; uploaded 7,096-family result is not yet stored in the repository). See [cleaning audit and remaining query-validation checks](.project-wiki/analysis/patstat-cleaning-validation-2026-11-23.md).
-5. **Validate:** [100-family evaluation runner](kaggle/run.py) and [validation methodology](.project-wiki/technical/testing.md).
+4. **Clean PATSTAT enrichment:** [Teammate cleaning script](src/02_clean.py) (requires `humanoid_patents_enriched.csv`; uploaded 7,096-family result is not yet stored in the repository).
+5. **Validate:** [100-family evaluation runner](kaggle/run.py).
 
 To check the completed English corpus before a GPU run:
 
@@ -42,15 +42,15 @@ Offline tests: `python -m unittest discover -s tests -v` and `python -m unittest
 
 **Accuracy:** 0.940 · **Confusion matrix:** TP 38, FP 4, TN 56, FN 2 · **Specificity:** 0.933.
 
-This is a stress test, **not** an unbiased estimate of production precision, recall, or threshold calibration. Independent blinded annotation and representative evaluation remain necessary. Details: [testing evidence](.project-wiki/technical/testing.md) · [sample/annotation protocol](samples/humanoid_semantic_holdout_100/ANNOTATION_PROTOCOL.md).
+This is a stress test, **not** an unbiased estimate of production precision, recall, or threshold calibration. Independent blinded annotation and representative evaluation remain necessary. Details: [sample/annotation protocol](samples/humanoid_semantic_holdout_100/ANNOTATION_PROTOCOL.md).
 
 ## Documentation
 
-[Project wiki](.project-wiki/INDEX.md) · [Kaggle production guide](kaggle/PRODUCTION.md) · [Dataset provenance](data/README.md)
+[Kaggle production guide](kaggle/PRODUCTION.md) · [Dataset provenance](data/README.md)
 
 ## Step 1 — sector landscape
 
-`pip install -r requirements-step1.txt` then `python src/step1_landscape.py` for the CPU preview. See [methodology and completion gates](.project-wiki/implementation/step1-plan.md) and [TIP extraction/runbook](.project-wiki/technical/step1.md). Preview is not a validated sector estimate.
+`pip install -r requirements-step1.txt` then `python src/step1_landscape.py` for the CPU preview. Preview is not a validated sector estimate.
 
 ## Step 3 — present value
 
@@ -61,8 +61,8 @@ This is a stress test, **not** an unbiased estimate of production precision, rec
 python src/step3_present_value.py step3_patstat_families.csv --cutoff 2025-12-31 --start-year 2010 --output results/step3
 ```
 
-Outputs in `results/step3/`: [present_scores.csv](results/step3/present_scores.csv) (71 applicant lineages, 25 rankable, 47 active quadrant candidates, keyed on `lineage_id`) and [Step3_Present_Value_Report.pdf](results/step3/Step3_Present_Value_Report.pdf) (4-page landscape summary report). See [Step 3 runbook](.project-wiki/technical/step3.md).
+Outputs in `results/step3/`: [present_scores.csv](results/step3/present_scores.csv) (71 applicant lineages, 25 rankable, 47 active quadrant candidates, keyed on `lineage_id`) and [Step3_Present_Value_Report.pdf](results/step3/Step3_Present_Value_Report.pdf) (4-page landscape summary report).
 
 ## Step 0 — academic two-file implementation
 
-See [Step 0 runbook](.project-wiki/technical/step0.md) for the minimal extraction and cleaning/filtering scripts, usage, and missing historical inputs. Legacy production implementations remain unchanged. No end-to-end equivalence claim.
+Minimal extraction and cleaning/filtering scripts are in [src/step0_extract.py](src/step0_extract.py) and [src/step0_clean_filter.py](src/step0_clean_filter.py).

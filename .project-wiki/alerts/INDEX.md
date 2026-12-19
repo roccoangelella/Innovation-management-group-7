@@ -1,3 +1,0 @@
-# Alerts
-
-No open alerts.

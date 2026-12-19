@@ -1,3 +1,0 @@
-# Changes
-
-[Changelog](CHANGELOG.md)
